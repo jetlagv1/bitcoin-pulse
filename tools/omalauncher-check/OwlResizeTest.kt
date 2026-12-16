@@ -75,19 +75,19 @@ class OwlResizeTest {
             settle()
             assertEquals("tile=${inst.tile("tileHeight")}, dense=${inst.get("dense")}",TRUE,inst.get("dense"))
             assertTrue(inst.problems.toString(),inst.problems.isEmpty())
-            assertEquals(count,nodes().count { text(it) in listOf("4 uur ▾","1 dag ▾","1 week ▾") })
-            assertFalse(nodes().any { text(it) in listOf("1 grafiek","2 grafieken") })
+            assertEquals(count,nodes().count { text(it) in listOf("4 hours ▾","1 day ▾","1 week ▾") })
+            assertFalse(nodes().any { text(it) in listOf("1 chart","2 charts") })
             if(count==1) {
-                for(prefix in listOf("Mediaan blokfee","Mempool","Laatste candle","Bitcoin Pulse","Ichimoku")) assertTrue("Missing single-chart data: $prefix at $heightDp dp",nodes().any { text(it).startsWith(prefix) })
-                val caption=nodes().first { text(it).startsWith("Laatste candle") }.boundsInRoot
-                val title=nodes().first { text(it)=="4 uur ▾" }.boundsInRoot
+                for(prefix in listOf("Median fee","Mempool","Next candle in","Bitcoin Pulse","Ichimoku")) assertTrue("Missing single-chart data: $prefix at $heightDp dp",nodes().any { text(it).startsWith(prefix) })
+                val caption=nodes().first { text(it).startsWith("Next candle in") }.boundsInRoot
+                val title=nodes().first { text(it)=="4 hours ▾" }.boundsInRoot
                 singlePlots[heightDp]=(caption.top-title.bottom)/d
             }
             for(n in nodes()) assertTrue("$count charts at $heightDp dp clipped: ${text(n)} ${n.boundsInRoot}",n.boundsInRoot.bottom<=h+1)
             val folder=File("build/reports/widget-resize").apply { mkdirs() }
             File(folder,"omalauncher-320-$heightDp-$count.png").outputStream().use { frame.compress(Bitmap.CompressFormat.PNG,100,it) }
             val anchors=org.json.JSONObject()
-            for((name,label) in listOf("price" to "€ 72.521,90","currency" to "EUR ▾","cloud" to "Cloud Aan","first" to "4 uur ▾","second" to "1 dag ▾","block" to "Blok #971.890","fee" to "3 sat/vB","count" to "$count ↔","refresh" to "↻")) {
+            for((name,label) in listOf("price" to "€ 72,521.90","currency" to "EUR ▾","cloud" to "Cloud on","first" to "4 hours ▾","second" to "1 day ▾","block" to "Block #971,890","fee" to "3 sat/vB","count" to "$count","refresh" to "↻")) {
                 if(name=="second" && count==1) continue
                 anchors.put(name,nodes().first { text(it)==label }.boundsInRoot.center.y/d)
             }
@@ -96,14 +96,14 @@ class OwlResizeTest {
             tap("+");assertEquals(Num(36.0),inst.get("zoom4h"))
             tap("EUR ▾");assertEquals(Str("USD"),inst.get("currency"))
             tap("USD ▾");assertEquals(Str("EUR"),inst.get("currency"))
-            tap("Cloud Aan");assertEquals(FALSE,inst.get("ichimoku"))
-            tap("4 uur ▾");assertEquals("Picker must open",Num(0.0),inst.get("picker"));tap("1 week");assertEquals(Num(10080.0),inst.get("interval"))
-            if(count==2) { tap("1 dag ▾");tap("4 uur");assertEquals(Num(240.0),inst.get("interval2")) }
+            tap("Cloud on");assertEquals(FALSE,inst.get("ichimoku"))
+            tap("4 hours ▾");assertEquals("Picker must open",Num(0.0),inst.get("picker"));tap("1 week");assertEquals(Num(10080.0),inst.get("interval"))
+            if(count==2) { tap("1 day ▾");tap("4 hours");assertEquals(Num(240.0),inst.get("interval2")) }
             tap("↻");assertTrue(inst.actions.contains("refresh"))
             val first=inst.get("interval");val second=inst.get("interval2")
-            tap("$count ↔");assertEquals(Num((3-count).toDouble()),inst.get("graphCount"));settle()
+            tap("${3-count}");assertEquals(Num((3-count).toDouble()),inst.get("graphCount"));settle()
             assertEquals(Num(-1.0),inst.get("picker"))
-            tap("${3-count} ↔");assertEquals(Num(count.toDouble()),inst.get("graphCount"));settle()
+            tap("$count");assertEquals(Num(count.toDouble()),inst.get("graphCount"));settle()
             assertEquals(first,inst.get("interval"));assertEquals(second,inst.get("interval2"))
             assertFalse("Interval and zoom controls must stay in the launcher",inst.actions.contains("androidApp"))
             assertTrue(inst.problems.toString(),inst.problems.isEmpty())

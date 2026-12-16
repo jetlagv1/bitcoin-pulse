@@ -22,7 +22,7 @@ class IchimokuRenderTest {
     private val history=(0 until 240).map { i -> Candle(i*14400L,70000.0+i*10,70100.0+i*10,69900.0+i*10,70050.0+i*10,1.0,i==239) }
     private fun capture(name: String, chart: Bitmap) {
         val image=Bitmap.createBitmap(chart.width,chart.height,Bitmap.Config.ARGB_8888)
-        Canvas(image).apply { drawColor(Color.parseColor("#182230"));drawBitmap(chart,0f,0f,null) }
+        Canvas(image).apply { drawColor(Color.parseColor("#0D1726"));drawBitmap(chart,0f,0f,null) }
         val folder=File("build/reports/ichimoku-fill").apply { mkdirs() }
         File(folder,"$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG,100,it) }
     }

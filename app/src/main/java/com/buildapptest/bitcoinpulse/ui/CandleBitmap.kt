@@ -21,7 +21,7 @@ object CandleBitmap {
     fun render(history: List<Candle>, currency: String, width: Int, height: Int, selected: Int? = null, density: Float = 1f, ichimoku: Boolean = false, visibleCount: Int = ChartZoom.DEFAULT, widgetStyle: Boolean = false): Bitmap {
         val candles=history.takeLast(ChartZoom.visible(visibleCount,history.size))
         val start=history.size-candles.size
-        val cloud=if(ichimoku && candles.isNotEmpty() && history.size>=Ichimoku.required(candles.size)) Ichimoku.calculate(history).filter { it.index>=start } else emptyList()
+        val cloud=if(ichimoku && candles.isNotEmpty() && history.size>=Ichimoku.SPAN_B) Ichimoku.calculate(history).filter { it.index>=start } else emptyList()
         val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val scale = density
@@ -32,7 +32,7 @@ object CandleBitmap {
             p.textAlign = if (end) Paint.Align.RIGHT else Paint.Align.LEFT
             canvas.drawText(label, x, y, p)
         }
-        if (candles.isEmpty()) { text("Geen candledata · vernieuw om te laden", 4*scale, height/2f); return bitmap }
+        if (candles.isEmpty()) { text("No candles · tap refresh", 4*scale, height/2f); return bitmap }
         val left = 3*scale; val right = width-65*scale; val top = (if(short)6 else 10)*scale; val bottom = height-(if(short)17 else 25)*scale
         if (bottom <= top || right <= left) return bitmap
         val low = minOf(candles.minOf { it.low },cloud.minOfOrNull { minOf(it.a,it.b) } ?: Double.POSITIVE_INFINITY)
@@ -42,14 +42,14 @@ object CandleBitmap {
         fun y(v: Double) = (top+(max-v)/(max-min)*(bottom-top)).toFloat()
         for (j in 0..2) {
             val value = min+(max-min)*j/2
-            p.color = Color.parseColor("#38485F"); p.strokeWidth = scale
+            p.color = Color.parseColor("#395670"); p.strokeWidth = scale
             canvas.drawLine(left,y(value),right,y(value),p)
-            if(!short || height/density>=60 || j!=1) text(String.format(if(widgetStyle)Locale.GERMANY else Locale.getDefault(), "%.1fk",value/1000),width-2*scale,y(value)+(if(short)0 else 4)*scale,true)
+            if(!short || height/density>=60 || j!=1) text(String.format(Locale.US, "%.1fk",value/1000),width-2*scale,y(value)+(if(short)0 else 4)*scale,true)
         }
         val step = (right-left)/(candles.size + if(cloud.isNotEmpty()) Ichimoku.OFFSET else 0)
         fun x(index: Int) = left+step*(index-start+.5f)
         selected?.takeIf { it in candles.indices }?.let {
-            p.color=Color.parseColor("#243246");p.style=Paint.Style.FILL
+            p.color=Color.parseColor("#192B41");p.style=Paint.Style.FILL
             canvas.drawRect(left+step*it,top,left+step*(it+1),bottom,p)
         }
         val greenFill=Path();val redFill=Path()
@@ -86,14 +86,14 @@ object CandleBitmap {
             if (body.height() < scale*2) body.bottom=body.top+scale*2
             p.style = if (up) Paint.Style.STROKE else Paint.Style.FILL
             if(widgetStyle && up) {
-                p.style=Paint.Style.FILL;p.color=Color.parseColor("#182230");canvas.drawRect(body,p)
+                p.style=Paint.Style.FILL;p.color=Color.parseColor("#0D1726");canvas.drawRect(body,p)
                 p.color=Color.parseColor("#35E89A");p.style=Paint.Style.STROKE
             }
             canvas.drawRect(body,p)
             // The current, uncommitted candle is explicitly marked with a dot.
             if (d.provisional) { p.style=Paint.Style.FILL; canvas.drawCircle(x,top-5*scale,2*scale,p) }
         }
-        val formatter = DateTimeFormatter.ofPattern("d MMM",Locale.getDefault()).withZone(ZoneOffset.UTC)
+        val formatter = DateTimeFormatter.ofPattern("d MMM",Locale.US).withZone(ZoneOffset.UTC)
         val ticks=if(cloud.isNotEmpty()) listOf(0,candles.lastIndex) else listOf(0,candles.lastIndex/2,candles.lastIndex).distinct()
         ticks.forEachIndexed { index,i ->
             val label = formatter.format(Instant.ofEpochSecond(candles[i].timestamp))

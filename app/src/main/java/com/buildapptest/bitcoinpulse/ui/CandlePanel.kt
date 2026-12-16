@@ -22,6 +22,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.buildapptest.bitcoinpulse.data.countdown
 
 @Composable
 fun CandlePanel(s: Snapshot, repository: PulseRepository, now: Long, detailed: Boolean = true, widgetPreviewCount: Int? = null) {
@@ -32,11 +33,11 @@ fun CandlePanel(s: Snapshot, repository: PulseRepository, now: Long, detailed: B
             Text("20 / 60 / 120 / 30",fontSize=11.sp,color=Color(0xFFBAC7DB))
         }
         Switch(checked=s.ichimoku,onCheckedChange={ repository.setIchimoku(it); com.buildapptest.bitcoinpulse.widget.WidgetUpdates.render(context) },
-            modifier=Modifier.semantics { contentDescription="Ichimoku cloud voor alle grafieken" })
+            modifier=Modifier.semantics { contentDescription="Ichimoku cloud for all charts" })
     }
     if(widgetPreviewCount==null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        (PERIODS.map { it.id to it.label } + ("combi" to "Combi")).forEach { (id,label) ->
+        (PERIODS.map { it.id to it.label } + ("combi" to "Multi")).forEach { (id,label) ->
             TextButton(onClick={ repository.setChartMode(id); com.buildapptest.bitcoinpulse.widget.WidgetUpdates.render(context) },
                 modifier=Modifier.weight(1f).heightIn(min=48.dp), contentPadding=PaddingValues(2.dp),
                 colors=ButtonDefaults.textButtonColors(containerColor=if(s.chartMode==id)Color(0xFFFF8A1F) else Color.Transparent,
@@ -44,7 +45,7 @@ fun CandlePanel(s: Snapshot, repository: PulseRepository, now: Long, detailed: B
         }
     }
     if(s.chartMode=="combi") {
-        Text("Kies twee of drie intervallen",fontSize=12.sp,color=Color(0xFFBAC7DB))
+        Text("Choose two or three intervals",fontSize=12.sp,color=Color(0xFFBAC7DB))
         Row(Modifier.fillMaxWidth()) {
             PERIODS.forEach { period ->
                 FilterChip(selected=period.id in s.combo, enabled=period.id !in s.combo || s.combo.size>2,
@@ -70,15 +71,15 @@ fun CandlePanel(s: Snapshot, repository: PulseRepository, now: Long, detailed: B
             val height=with(density){(if(s.chartMode=="combi")160.dp else 220.dp).roundToPx()}
             val chartDensity=density.density*density.fontScale
             val image=remember(history,width,height,selected,s.currency,chartDensity,s.ichimoku,zoom) { CandleBitmap.render(history,s.currency,width,height,selected,chartDensity,s.ichimoku,zoom).asImageBitmap() }
-            Image(image,contentDescription="${period.label}-candles in ${s.currency}. ${candles.size} candles. Zoom met twee vingers of de toegankelijkheidsacties. Stijging: open candle, daling: gevuld. Datums in UTC. Tik op een candle voor selectie.",
+            Image(image,contentDescription="${period.label} candles in ${s.currency}. ${candles.size} candles. Pinch or use accessibility actions to zoom. Hollow candles rise, filled candles fall. Dates in UTC. Tap a candle to select it.",
                 modifier=Modifier.fillMaxWidth().height(if(s.chartMode=="combi")160.dp else 220.dp).semantics {
                     customActions=listOf(
-                        CustomAccessibilityAction("Inzoomen") { zoom=ChartZoom.step(zoom,false);chosen=-1;repository.setChartZoom(period.id,zoom);true },
-                        CustomAccessibilityAction("Uitzoomen") { zoom=ChartZoom.step(zoom,true);chosen=-1;repository.setChartZoom(period.id,zoom);true })
+                        CustomAccessibilityAction("Zoom in") { zoom=ChartZoom.step(zoom,false);chosen=-1;repository.setChartZoom(period.id,zoom);true },
+                        CustomAccessibilityAction("Zoom out") { zoom=ChartZoom.step(zoom,true);chosen=-1;repository.setChartZoom(period.id,zoom);true })
                 }.pointerInput(history,width,s.ichimoku,chartDensity) {
                     chartGestures(currentCount={zoom},onZoom={zoom=it;chosen=-1},onZoomEnd={repository.setChartZoom(period.id,zoom)}) { offset ->
                         val count=ChartZoom.visible(zoom,history.size)
-                        val slots=count + if(s.ichimoku && history.size>=Ichimoku.required(count)) Ichimoku.OFFSET else 0
+                        val slots=count + if(s.ichimoku && history.size>=Ichimoku.SPAN_B) Ichimoku.OFFSET else 0
                         if(count>0) {
                             val index=((offset.x-3*chartDensity)/((width-68*chartDensity)/slots)).toInt()
                             if(offset.x>=3*chartDensity && index in 0 until count) chosen=index
@@ -87,22 +88,25 @@ fun CandlePanel(s: Snapshot, repository: PulseRepository, now: Long, detailed: B
                 })
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            Text("Zoom met twee vingers",fontSize=11.sp,color=Color(0xFFBAC7DB))
+            Text("Pinch to zoom",fontSize=11.sp,color=Color(0xFFBAC7DB))
             Text("${candles.size} candles",fontSize=11.sp,color=Color(0xFFBAC7DB))
         }
-        if(s.ichimoku && history.size<Ichimoku.required(candles.size)) Text("Cloud: minstens ${Ichimoku.required(candles.size)} historische candles nodig. Vernieuw om te laden.",fontSize=12.sp,color=Color(0xFFFFD166))
+        history.lastOrNull()?.let {
+            Text("Next candle in  ${period.countdown(it.timestamp, now)}", fontSize=13.sp, color=Color(0xFFFF8A1F))
+        }
+        if(s.ichimoku && history.size<Ichimoku.required(candles.size)) Text("A full cloud needs ${Ichimoku.required(candles.size)} candles. Only available history is shown.",fontSize=12.sp,color=Color(0xFFFFD166))
         if(candle!=null && detailed) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                TextButton(onClick={chosen=(selected-1).coerceAtLeast(0)},enabled=selected>0) { Text("Vorige") }
-                TextButton(onClick={chosen=(selected+1).coerceAtMost(candles.lastIndex)},enabled=selected<candles.lastIndex) { Text("Volgende") }
-                TextButton(onClick={chosen=candles.lastIndex}) { Text("Laatste") }
+                TextButton(onClick={chosen=(selected-1).coerceAtLeast(0)},enabled=selected>0) { Text("Previous") }
+                TextButton(onClick={chosen=(selected+1).coerceAtMost(candles.lastIndex)},enabled=selected<candles.lastIndex) { Text("Next") }
+                TextButton(onClick={chosen=candles.lastIndex}) { Text("Latest") }
             }
-            val stamp=DateTimeFormatter.ofPattern("d MMM yyyy HH:mm 'UTC'").withZone(ZoneOffset.UTC).format(Instant.ofEpochSecond(candle.timestamp))
-            Text("$stamp · ${if(candle.provisional)"In opbouw ●" else "Gesloten"}",fontSize=12.sp,color=Color(0xFFBAC7DB))
+            val stamp=DateTimeFormatter.ofPattern("d MMM yyyy HH:mm 'UTC'", java.util.Locale.US).withZone(ZoneOffset.UTC).format(Instant.ofEpochSecond(candle.timestamp))
+            Text("$stamp · ${if(candle.provisional)"In progress ●" else "Closed"}",fontSize=12.sp,color=Color(0xFFBAC7DB))
             Text("O ${Format.money(candle.open,s.currency)} · H ${Format.money(candle.high,s.currency)}\nL ${Format.money(candle.low,s.currency)} · C ${Format.money(candle.close,s.currency)}",fontSize=12.sp)
-            Text("Volume ${String.format(Locale.getDefault(),"%.4f",candle.volume)} BTC",fontSize=12.sp,color=Color(0xFFBAC7DB))
+            Text("Volume ${String.format(Locale.US,"%.4f",candle.volume)} BTC",fontSize=12.sp,color=Color(0xFFBAC7DB))
         }
-        Text("Kraken · ${source.status(now)} · as: UTC",fontSize=12.sp,color=if(source.isStale(now)||source.error!=null)Color(0xFFFFD166) else Color(0xFFBAC7DB))
+        Text("Kraken · ${source.status(now)} · UTC axis",fontSize=12.sp,color=if(source.isStale(now)||source.error!=null)Color(0xFFFFD166) else Color(0xFFBAC7DB))
       }
     }
 }

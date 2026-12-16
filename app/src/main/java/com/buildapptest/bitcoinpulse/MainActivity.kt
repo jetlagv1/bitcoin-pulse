@@ -49,6 +49,6 @@ class MainActivity : ComponentActivity() {
         } else showWidgetInstructions()
     }
     private fun showWidgetInstructions() {
-        Toast.makeText(this, "Houd je startscherm ingedrukt, kies Widgets en vervolgens Bitcoin Pulse.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Touch and hold your home screen, choose Widgets, then select Bitcoin Pulse.", Toast.LENGTH_LONG).show()
     }
 }

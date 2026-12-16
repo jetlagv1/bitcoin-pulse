@@ -39,10 +39,10 @@ class WidgetAppearanceTest {
         assertTrue(bounds(R.id.widget_ichimoku).bottom<=bounds(R.id.chart_header_1).top)
         assertTrue(bounds(R.id.chart_status_2).bottom<bounds(R.id.widget_block).top)
         assertTrue(bounds(R.id.widget_refresh).bottom<=h)
-        assertEquals("€ 72.521,90",root.findViewById<TextView>(R.id.widget_price).text.toString())
-        assertEquals("Cloud Aan",root.findViewById<TextView>(R.id.widget_ichimoku).text.toString())
+        assertEquals("€ 72,521.90",root.findViewById<TextView>(R.id.widget_price).text.toString())
+        assertEquals("Cloud on",root.findViewById<TextView>(R.id.widget_ichimoku).text.toString())
         assertEquals("3 sat/vB",root.findViewById<TextView>(R.id.widget_next).text.toString())
-        assertEquals("Mempool 18.420 tx · 12,8 vMB",root.findViewById<TextView>(R.id.widget_mempool).text.toString())
+        assertEquals("Mempool 18,420 tx · 12.8 vMB",root.findViewById<TextView>(R.id.widget_mempool).text.toString())
         val image=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);root.draw(Canvas(image))
         val folder=File("build/reports/widget-parity").apply { mkdirs() }
         File(folder,"android-360.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG,100,it) }

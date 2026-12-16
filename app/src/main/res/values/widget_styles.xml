@@ -23,8 +23,8 @@
     </style>
     <style name="ChartZoomButton" parent="WidgetLabel">
         <item name="android:layout_width">40dp</item><item name="android:layout_height">40dp</item>
-        <item name="android:gravity">center</item><item name="android:textSize">20sp</item>
-        <item name="android:textColor">#FF8A1F</item><item name="android:background">@drawable/widget_zoom_button</item>
+        <item name="android:gravity">center</item><item name="android:textSize">16sp</item>
+        <item name="android:textColor">#101927</item><item name="android:background">@drawable/widget_zoom_button</item>
         <item name="android:clickable">true</item><item name="android:focusable">true</item>
     </style>
     <style name="WidgetCountButton" parent="WidgetLabel">
@@ -32,5 +32,15 @@
         <item name="android:gravity">center</item><item name="android:fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
         <item name="android:background">@drawable/widget_choice_off</item>
         <item name="android:clickable">true</item><item name="android:focusable">true</item>
+    </style>
+    <style name="ZoomOption">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_margin">1dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:background">@drawable/widget_choice_frame</item>
     </style>
 </resources>

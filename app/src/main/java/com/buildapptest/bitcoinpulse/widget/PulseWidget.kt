@@ -20,6 +20,7 @@ import com.buildapptest.bitcoinpulse.data.Format
 import com.buildapptest.bitcoinpulse.data.Snapshot
 import com.buildapptest.bitcoinpulse.data.Ichimoku
 import com.buildapptest.bitcoinpulse.data.ChartZoom
+import com.buildapptest.bitcoinpulse.data.remainingMillis
 import com.buildapptest.bitcoinpulse.data.PERIODS
 import com.buildapptest.bitcoinpulse.ui.CandleBitmap
 import java.util.concurrent.TimeUnit
@@ -48,6 +49,10 @@ open class PulseWidget : AppWidgetProvider() {
     }
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        if (intent.action == WidgetUpdates.ROLLOVER && WidgetUpdates.hasWidgets(context)) {
+            WidgetUpdates.render(context)
+            WidgetUpdates.refresh(context)
+        }
         if (intent.action == WidgetUpdates.REFRESH) WidgetUpdates.refresh(context)
         if(intent.action==WidgetUpdates.MINI_DISPLAY) {
             if(MiniWidget.toggle(context,intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,-1)))WidgetUpdates.render(context)
@@ -63,7 +68,7 @@ open class PulseWidget : AppWidgetProvider() {
         }
         if (intent.action == WidgetUpdates.COUNT) {
             val id=intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,-1)
-            if(WidgetCharts.owned(context,id) && WidgetCharts.setCount(context,id,3-WidgetCharts.read(context,id).count)) WidgetUpdates.render(context)
+            if(WidgetCharts.owned(context,id) && WidgetCharts.setCount(context,id,intent.getIntExtra("count",3-WidgetCharts.read(context,id).count))) WidgetUpdates.render(context)
         }
         if (intent.action == WidgetUpdates.PICKER || intent.action == WidgetUpdates.PERIOD) {
             val id=intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,-1)
@@ -71,7 +76,8 @@ open class PulseWidget : AppWidgetProvider() {
             if(WidgetCharts.owned(context,id)) {
                 val prefs=context.getSharedPreferences("widget-options",Context.MODE_PRIVATE)
                 if(intent.action==WidgetUpdates.PICKER && slot in 0 until WidgetCharts.read(context,id).count) {
-                    prefs.edit().putInt("picker-$id",if(prefs.getInt("picker-$id",-1)==slot)-1 else slot).apply()
+                    val key=slot + if(intent.getBooleanExtra("zoomMenu",false)) 2 else 0
+                    prefs.edit().putInt("picker-$id",if(prefs.getInt("picker-$id",-1)==key)-1 else key).apply()
                     WidgetUpdates.render(context)
                 } else if(intent.action==WidgetUpdates.PERIOD && WidgetCharts.select(context,id,slot,intent.getStringExtra("period") ?: "")) {
                     prefs.edit().remove("picker-$id").apply()
@@ -83,7 +89,11 @@ open class PulseWidget : AppWidgetProvider() {
             val id=intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,AppWidgetManager.INVALID_APPWIDGET_ID)
             val period=intent.getStringExtra("period") ?: ""
             val direction=intent.getIntExtra("direction",0)
-            if(direction in listOf(-1,1) && WidgetUpdates.changeZoom(context,id,period,direction==1)) WidgetUpdates.render(context)
+            val target=intent.getIntExtra("target",0)
+            if(target in ChartZoom.steps && WidgetCharts.owned(context,id) && WidgetCharts.read(context,id).periods.any { it.id==period }) {
+                context.getSharedPreferences("widget-options",0).edit().remove("picker-$id").putInt("zoom-$id-$period",target).apply()
+                WidgetUpdates.render(context)
+            } else if(direction in listOf(-1,1) && WidgetUpdates.changeZoom(context,id,period,direction==1)) WidgetUpdates.render(context)
         }
         if (intent.action == WidgetUpdates.CLOUD) {
             val id=intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,AppWidgetManager.INVALID_APPWIDGET_ID)
@@ -104,6 +114,7 @@ open class PulseWidget : AppWidgetProvider() {
 class CompactWidget : PulseWidget()
 
 object WidgetUpdates {
+    const val ROLLOVER = "com.buildapptest.bitcoinpulse.ROLLOVER"
     const val REFRESH = "com.buildapptest.bitcoinpulse.REFRESH"
     const val CLOUD = "com.buildapptest.bitcoinpulse.CLOUD"
     const val ZOOM = "com.buildapptest.bitcoinpulse.ZOOM"
@@ -121,7 +132,7 @@ object WidgetUpdates {
         val owned=WidgetSizing.ids(context)
         if(id !in owned || PERIODS.none { it.id==period }) return false
         context.getSharedPreferences("widget-options",Context.MODE_PRIVATE).edit()
-            .putInt("zoom-$id-$period",ChartZoom.step(zooms(context,id).getValue(period),out)).apply()
+            .remove("picker-$id").putInt("zoom-$id-$period",ChartZoom.step(zooms(context,id).getValue(period),out)).apply()
         return true
     }
     private val providers = WidgetSizing.providers
@@ -142,14 +153,28 @@ object WidgetUpdates {
         val appSnapshot = (context.applicationContext as PulseApplication).repository.state.value
         val manager = AppWidgetManager.getInstance(context)
         val now = System.currentTimeMillis()
+        var nextBoundary=Long.MAX_VALUE
         providers.forEach { provider ->
             manager.getAppWidgetIds(ComponentName(context, provider)).forEach { id ->
                 val snapshot=appSnapshot.copy(currency=WidgetCurrency.read(context,id,if(provider==MiniWidget::class.java)"EUR" else appSnapshot.currency))
                 WidgetCurrency.set(context,id,snapshot.currency)
                 val views=viewsForWidget(context,id,provider,snapshot,now,busy)
                 manager.updateAppWidget(id,views)
+                if(WidgetSizing.hasNetworkSize(context,id)) {
+                    WidgetCharts.read(context,id).periods.forEach { period ->
+                        snapshot.history(period.id).value?.lastOrNull()?.let { candle ->
+                            nextBoundary=minOf(nextBoundary,now+period.remainingMillis(candle.timestamp,now))
+                        }
+                    }
+                }
             }
         }
+        // The launcher ticks the Chronometer. Only rebuild at a candle boundary.
+        val alarm=context.getSystemService(android.app.AlarmManager::class.java)
+        val rollover=PendingIntent.getBroadcast(context,0,Intent(context,PulseWidget::class.java)
+            .setAction(ROLLOVER),PendingIntent.FLAG_IMMUTABLE)
+        if(nextBoundary==Long.MAX_VALUE) alarm.cancel(rollover)
+        else alarm.set(android.app.AlarmManager.RTC,nextBoundary,rollover)
     }
 
     internal fun viewsForWidget(context: Context,id: Int,provider: Class<out PulseWidget>,snapshot: Snapshot,now: Long,busy: Boolean=false): RemoteViews {
@@ -167,16 +192,30 @@ object WidgetUpdates {
         }
         val selection=WidgetCharts.read(context,id,snapshot)
         val dense=WidgetAppearance.dense(height,selection.count)
-        val views = RemoteViews(context.packageName, if(selection.count==1) R.layout.widget_single else if(dense) R.layout.widget_expanded_dense else R.layout.widget_expanded)
+        val views = RemoteViews(context.packageName, when {
+            height<400 && selection.count==1 -> R.layout.short_single
+            height<400 -> R.layout.short_expanded_dense
+            selection.count==1 -> R.layout.widget_single
+            dense -> R.layout.widget_expanded_dense
+            else -> R.layout.widget_expanded
+        })
         views.setTextViewText(R.id.widget_currency, "${snapshot.currency} ▾")
         val currencyIntent=Intent(context,provider).setAction(CURRENCY).setData(Uri.parse("bitcoinpulse://widget/$id/currency"))
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id)
         views.setOnClickPendingIntent(R.id.widget_currency,PendingIntent.getBroadcast(context,id,currencyIntent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-        views.setContentDescription(R.id.widget_currency,"Valuta ${snapshot.currency}. Tik voor ${if(snapshot.currency=="EUR")"USD" else "EUR"} in deze widget.")
+        views.setContentDescription(R.id.widget_currency,"Currency ${snapshot.currency}. Tap for ${if(snapshot.currency=="EUR")"USD" else "EUR"} on this widget.")
         views.setTextViewText(R.id.widget_price, WidgetAppearance.price(snapshot.quote?.price,snapshot.currency))
         views.setTextViewText(R.id.widget_next, "${WidgetAppearance.fee(snapshot.fees.value?.next)} sat/vB")
-        views.setTextViewText(R.id.widget_graph_count,"${selection.count} ↔")
-        views.setContentDescription(R.id.widget_graph_count,"${selection.count} grafiek(en). Tik voor ${3-selection.count} grafiek(en).")
+        listOf(R.id.count_one,R.id.count_two).forEachIndexed { index, button ->
+            val selected=index+1==selection.count
+            val select=Intent(context,PulseWidget::class.java).setAction(COUNT)
+                .setData(Uri.parse("bitcoinpulse://widget/$id/count/${index+1}"))
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).putExtra("count",index+1)
+            views.setOnClickPendingIntent(button,PendingIntent.getBroadcast(context,id,select,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            views.setInt(button,"setBackgroundResource",if(selected)R.drawable.widget_choice_on else 0)
+            views.setTextColor(button,Color.parseColor(if(selected)"#101927" else "#F7FAFF"))
+        }
+        views.setContentDescription(R.id.widget_graph_count,"${selection.count} chart(s). Tap for ${3-selection.count} chart(s).")
         val countIntent=Intent(context,PulseWidget::class.java).setAction(COUNT).setData(Uri.parse("bitcoinpulse://widget/$id/count"))
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id)
         views.setOnClickPendingIntent(R.id.widget_graph_count,PendingIntent.getBroadcast(context,id,countIntent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -187,29 +226,40 @@ object WidgetUpdates {
         if(dense) views.setViewVisibility(R.id.widget_fee_row,if(selection.count==2 && height<400)View.GONE else View.VISIBLE)
         views.setTextViewText(R.id.widget_half, "${WidgetAppearance.fee(snapshot.fees.value?.halfHour)} sat/vB")
         views.setTextViewText(R.id.widget_hour, "${WidgetAppearance.fee(snapshot.fees.value?.hour)} sat/vB")
-        views.setTextViewText(R.id.widget_block, "Blok #${WidgetAppearance.number(snapshot.block.value?.height)}")
-        views.setTextViewTextSize(R.id.widget_price,android.util.TypedValue.COMPLEX_UNIT_SP,if(dense)26f else if(width<340)28f else 32f)
-        views.setTextViewText(R.id.widget_mempool,snapshot.mempool.value?.let { "Mempool ${WidgetAppearance.number(it.count)} tx · ${WidgetAppearance.fixed(it.virtualBytes/1000000.0,1)} vMB" } ?: "Mempool laden…")
-        views.setTextColor(R.id.widget_block, Color.parseColor("#49CFFF"))
-        views.setTextViewText(R.id.widget_change, "${snapshot.quote?.let { WidgetAppearance.fixed(it.todayPercent,2) } ?: "—"}% vandaag (UTC) · Kraken")
+        views.setTextViewText(R.id.widget_block, "Block #${WidgetAppearance.number(snapshot.block.value?.height)}")
+        views.setTextViewTextSize(R.id.widget_price,android.util.TypedValue.COMPLEX_UNIT_SP,if(height<400)26f else 23f)
+        views.setTextViewText(R.id.widget_mempool,snapshot.mempool.value?.let { "Mempool ${WidgetAppearance.number(it.count)} tx · ${WidgetAppearance.fixed(it.virtualBytes/1000000.0,1)} vMB" } ?: "Loading mempool…")
+        views.setTextColor(R.id.widget_block, Color.parseColor("#43DBF8"))
+        views.setTextViewText(R.id.widget_change, "${snapshot.quote?.let { WidgetAppearance.fixed(it.todayPercent,2) } ?: "—"}% today (UTC) · Kraken")
         views.setTextColor(R.id.widget_change, Color.parseColor(if ((snapshot.quote?.todayPercent ?: 0.0) < 0) "#FF647C" else "#35E89A"))
-        views.setTextViewText(R.id.widget_age, "${WidgetAppearance.age(snapshot.block.value?.timestamp, now)} geleden")
-        views.setContentDescription(R.id.widget_age,"Blokleeftijd op moment van weergave: ${Format.blockAge(snapshot.block.value,now)} om ${Format.time(now)}; geen afteller")
-        views.setTextViewText(R.id.widget_tx, "${WidgetAppearance.number(snapshot.block.value?.transactions)} transacties · ")
-        views.setTextViewText(R.id.widget_pool, snapshot.block.value?.pool ?: "Onbekend")
-        views.setTextViewText(R.id.widget_median, "Mediaan blokfee ${WidgetAppearance.fixed(snapshot.block.value?.medianFee,1)} sat/vB")
+        views.setTextViewText(R.id.widget_age, "${WidgetAppearance.age(snapshot.block.value?.timestamp, now)} ago")
+        views.setContentDescription(R.id.widget_age,"Block age at last update: ${Format.blockAge(snapshot.block.value,now)} at ${Format.time(now)}")
+        views.setTextViewText(R.id.widget_tx, "${WidgetAppearance.number(snapshot.block.value?.transactions)} transactions · ")
+        views.setTextViewText(R.id.widget_pool, snapshot.block.value?.pool ?: "Unknown")
+        views.setTextViewText(R.id.widget_median, "Median fee ${WidgetAppearance.fixed(snapshot.block.value?.medianFee,1)} sat/vB")
         val cloud=context.getSharedPreferences("widget-options",Context.MODE_PRIVATE).getBoolean("ichimoku-$id",snapshot.ichimoku)
-        views.setTextViewText(R.id.widget_ichimoku,"Cloud ${if(cloud)"Aan" else "Uit"}")
+        views.setTextViewText(R.id.widget_ichimoku,"Cloud ${if(cloud)"on" else "off"}")
         views.setTextColor(R.id.widget_ichimoku,Color.parseColor(if(cloud)"#FF8A1F" else "#BAC7DB"))
         views.setInt(R.id.widget_ichimoku,"setBackgroundResource",if(cloud)R.drawable.widget_cloud_on else R.drawable.widget_cloud_off)
-        views.setContentDescription(R.id.widget_ichimoku,"Ichimoku cloud ${if(cloud)"aan" else "uit"}; 20 / 60 / 120 / 30. Tik om te wisselen.")
+        views.setContentDescription(R.id.widget_ichimoku,"Ichimoku cloud ${if(cloud)"on" else "off"}; 20 / 60 / 120 / 30. Tap to switch.")
         val toggle=Intent(context,PulseWidget::class.java).setAction(CLOUD).setData(Uri.parse("bitcoinpulse://widget/$id/cloud"))
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id)
         views.setOnClickPendingIntent(R.id.widget_ichimoku,PendingIntent.getBroadcast(context,id,toggle,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         selection.save(context,id)
-        val picker=context.getSharedPreferences("widget-options",0).getInt("picker-$id",-1).takeIf { it in 0 until selection.count } ?: -1
+        val picker=context.getSharedPreferences("widget-options",0).getInt("picker-$id",-1).takeIf { it in 0..3 && it%2 < selection.count } ?: -1
         charts(views,snapshot,selection,width,height,now,cloud,zooms(context,id),picker)
         selection.periods.forEachIndexed { i,period ->
+            val openZoom=Intent(context,PulseWidget::class.java).setAction(PICKER)
+                .setData(Uri.parse("bitcoinpulse://widget/$id/zoom-menu/$i"))
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).putExtra("slot",i).putExtra("zoomMenu",true)
+            views.setOnClickPendingIntent(if(i==0) R.id.chart_count_1 else R.id.chart_count_2,
+                PendingIntent.getBroadcast(context,id,openZoom,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            if(picker==i+2) ChartZoom.steps.forEachIndexed { index, target ->
+                val choose=Intent(context,PulseWidget::class.java).setAction(ZOOM)
+                    .setData(Uri.parse("bitcoinpulse://widget/$id/zoom/${period.id}/set/$target"))
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).putExtra("period",period.id).putExtra("target",target)
+                views.setOnClickPendingIntent(zoomOptions[i][index],PendingIntent.getBroadcast(context,id,choose,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            }
             val pick=Intent(context,PulseWidget::class.java).setAction(PICKER).setData(Uri.parse("bitcoinpulse://widget/$id/pick/$i"))
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).putExtra("slot",i)
             views.setOnClickPendingIntent(if(i==0)R.id.chart_label_1 else R.id.chart_label_2,PendingIntent.getBroadcast(context,id,pick,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -234,7 +284,7 @@ object WidgetUpdates {
             oldest == 0L -> "Waiting for data · tap refresh"
             errors -> "Cached · oldest ${Format.time(oldest)}"
             now < oldest || now - oldest > 20 * 60_000L -> "Older data · ${Format.time(oldest)}"
-            else -> "Bijgewerkt ${Format.time(oldest)}"
+            else -> "Updated ${Format.time(oldest)}"
         }
         views.setTextViewText(R.id.widget_updated, status)
         views.setTextColor(R.id.widget_updated, Color.parseColor(if (errors || oldest == 0L || now - oldest > 20 * 60_000L) "#FFD166" else "#BAC7DB"))
@@ -245,6 +295,10 @@ object WidgetUpdates {
         return views
     }
 
+    private val zoomOptions=listOf(
+        listOf(R.id.zoom_1_24,R.id.zoom_1_36,R.id.zoom_1_60,R.id.zoom_1_90,R.id.zoom_1_120,R.id.zoom_1_180,R.id.zoom_1_270,R.id.zoom_1_360,R.id.zoom_1_450,R.id.zoom_1_540),
+        listOf(R.id.zoom_2_24,R.id.zoom_2_36,R.id.zoom_2_60,R.id.zoom_2_90,R.id.zoom_2_120,R.id.zoom_2_180,R.id.zoom_2_270,R.id.zoom_2_360,R.id.zoom_2_450,R.id.zoom_2_540)
+    )
     private val pickerRows=listOf(R.id.chart_picker_1,R.id.chart_picker_2)
     private val pickerChoices=listOf(listOf(R.id.chart_pick_1_4h,R.id.chart_pick_1_1d,R.id.chart_pick_1_1w),listOf(R.id.chart_pick_2_4h,R.id.chart_pick_2_1d,R.id.chart_pick_2_1w))
     internal fun charts(views: RemoteViews, s: Snapshot, selection: WidgetCharts, width: Int, height: Int, now: Long, ichimoku: Boolean = s.ichimoku, zooms: Map<String,Int> = emptyMap(), picker: Int = -1) {
@@ -262,8 +316,18 @@ object WidgetUpdates {
             val show=fits && period!=null
             views.setViewVisibility(labels[i],if(show)View.VISIBLE else View.GONE)
             views.setViewVisibility(headers[i],if(show)View.VISIBLE else View.GONE)
-            views.setViewVisibility(images[i],if(show)View.VISIBLE else View.GONE)
-            views.setViewVisibility(captions[i],if(show && (selection.count==1 || (!dense && picker<0)))View.VISIBLE else View.GONE)
+            val menu=show && picker==i+2
+            views.setViewVisibility(if(i==0) R.id.zoom_menu_1 else R.id.zoom_menu_2,if(menu)View.VISIBLE else View.GONE)
+            val timer=if(i==0) R.id.timer_1 else R.id.timer_2
+            views.setViewVisibility(timer,View.GONE)
+            if(height>=400) {
+                views.setViewVisibility(if(i==0)R.id.plot_1 else R.id.plot_2,if(show)View.VISIBLE else View.GONE)
+                views.setViewVisibility(if(i==0)R.id.zoom_title_1 else R.id.zoom_title_2,
+                    if(WidgetAppearance.plotHeight(height,selection.count)>=80)View.VISIBLE else View.GONE)
+            }
+            views.setViewVisibility(images[i],if(show && (!menu || height>=400))View.VISIBLE else View.GONE)
+            if(height>=400) views.setViewVisibility(if(i==0) R.id.clock_row_1 else R.id.clock_row_2,if(show)View.VISIBLE else View.GONE)
+            views.setViewVisibility(captions[i],if(show && (selection.count==1 || height>=400))View.VISIBLE else View.GONE)
             views.setViewVisibility(pickerRows[i],if(show && picker==i)View.VISIBLE else View.GONE)
             PERIODS.forEachIndexed { j,choice ->
                 val available=selection.count==1 || choice.id!=(if(i==0)selection.second else selection.first)
@@ -274,25 +338,38 @@ object WidgetUpdates {
                 val source=s.history(period.id)
                 val zoom=ChartZoom.clamp(zooms[period.id] ?: ChartZoom.DEFAULT)
                 val visible=ChartZoom.visible(zoom,source.value.orEmpty().size)
-                views.setTextViewText(counts[i],"$visible")
+                views.setTextViewText(counts[i],"$zoom ▾")
+                if(menu) zoomOptions[i].forEachIndexed { index, id ->
+                    val selected=ChartZoom.steps[index]==zoom
+                    views.setInt(id,"setBackgroundResource",if(selected) R.drawable.widget_choice_on else R.drawable.widget_choice_frame)
+                    views.setTextColor(id,Color.parseColor(if(selected)"#101927" else "#F7FAFF"))
+                }
                 views.setContentDescription(counts[i],"$visible candles")
-                for((id,enabled,label) in listOf(Triple(minus[i],zoom<ChartZoom.MAX,"Uitzoomen"),Triple(plus[i],zoom>ChartZoom.MIN,"Inzoomen"))) {
+                for((id,enabled,label) in listOf(Triple(minus[i],zoom<ChartZoom.MAX,"Zoom out"),Triple(plus[i],zoom>ChartZoom.MIN,"Zoom in"))) {
                     views.setBoolean(id,"setEnabled",enabled)
                     views.setFloat(id,"setAlpha",if(enabled)1f else .3f)
-                    views.setContentDescription(id,"$label ${period.label}; nu $visible candles")
+                    views.setContentDescription(id,"$label ${period.label}, now $visible candles")
                 }
-                val status=when { source.value==null -> "geen data"; source.error!=null -> "cache ${Format.time(source.fetchedAt)}"; source.isStale(now) -> "oud ${Format.time(source.fetchedAt)}"; else -> Format.time(source.fetchedAt) }
-                val cloudHint=if(ichimoku && source.value.orEmpty().size<Ichimoku.required(visible)) " · cloud: vernieuw" else ""
-                views.setTextViewText(labels[i],"${period.label} ▾")
-                views.setTextViewText(captions[i],when { cloudHint.isNotEmpty() -> "Cloud: vernieuw voor meer historie"; source.value==null -> "Candles laden…"; source.error!=null -> "Cache · vernieuwen mislukt · ${Format.time(source.fetchedAt)}"; else -> "Laatste candle loopt nog · ${Format.time(source.fetchedAt)}" })
+                val status=when { source.value==null -> "no data"; source.error!=null -> "cache ${Format.time(source.fetchedAt)}"; source.isStale(now) -> "old ${Format.time(source.fetchedAt)}"; else -> Format.time(source.fetchedAt) }
+                val cloudHint=if(ichimoku && source.value.orEmpty().size<Ichimoku.required(visible)) " · cloud: refresh" else ""
+                val compact=height>=400 || selection.count==2
+                val shortLabel=period.label
+                views.setTextViewText(labels[i],"$shortLabel ▾")
+                source.value?.lastOrNull()?.let { candle ->
+                    val deadline=android.os.SystemClock.elapsedRealtime()+period.remainingMillis(candle.timestamp,now)
+                    views.setChronometerCountDown(timer,true)
+                    views.setChronometer(timer,deadline,if(compact)"%s" else "Next candle in  %s",true)
+                    views.setViewVisibility(timer,View.VISIBLE)
+                }
+                views.setTextViewText(captions[i],when { cloudHint.isNotEmpty() -> "Limited history"; source.value==null -> "Loading candles…"; source.error!=null -> "Cache · refresh failed · ${Format.time(source.fetchedAt)}"; else -> if(height>=400)"" else Format.time(source.fetchedAt) })
                 views.setTextColor(captions[i],Color.parseColor(if(source.error!=null || source.isStale(now) || cloudHint.isNotEmpty())"#FFD166" else "#BAC7DB"))
                 views.setTextColor(labels[i],Color.parseColor(if(source.error!=null || source.isStale(now))"#FFD166" else "#F7FAFF"))
-                views.setContentDescription(labels[i],"Kies interval voor grafiek ${i+1}; ${period.label} · $status · UTC · in opbouw$cloudHint")
+                views.setContentDescription(labels[i],"Choose interval for chart ${i+1}; ${period.label} · $status · UTC · in progress$cloudHint")
                 val w=(width.coerceIn(250,500)-if(dense)16 else 28)*2
-                val h=(WidgetAppearance.plotHeight(height,selection.count)-if(picker>=0 && dense)32/selection.count else 0).coerceAtLeast(24)*2
+                val h=(WidgetAppearance.plotHeight(height,selection.count)-if(picker in 0..1 && dense)32/selection.count else 0).coerceAtLeast(24)*2
                 views.setImageViewBitmap(images[i],CandleBitmap.render(source.value.orEmpty(),s.currency,w,h,density=2f,ichimoku=ichimoku,visibleCount=zoom,widgetStyle=true))
                 val last=source.value?.lastOrNull()
-                views.setContentDescription(images[i],"${period.label} per candle in ${s.currency}. ${source.status(now)}. Laatste slot ${Format.money(last?.close,s.currency)}; laatste candle in opbouw. Datums UTC. Tik om de details te openen.")
+                views.setContentDescription(images[i],"${period.label} per candle in ${s.currency}. ${source.status(now)}. Latest close ${Format.money(last?.close,s.currency)}; current candle in progress. Dates in UTC. Tap for details.")
             }
         }
     }

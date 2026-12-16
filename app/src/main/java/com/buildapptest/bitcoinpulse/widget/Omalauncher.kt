@@ -49,7 +49,7 @@ object Omalauncher {
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Installeer of update Omalauncher om deze widget toe te voegen.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Install or update Omalauncher to add this widget.", Toast.LENGTH_LONG).show()
         }
     }
     fun configuredSource(source: String,count: Int,currency: String="EUR"): String {

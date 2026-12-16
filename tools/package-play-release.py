@@ -18,7 +18,7 @@ shutil.copy2(source_bundle,artifact)
 for name in ('PLAY-STORE.md','STORE-LISTING-NL.md'):
     shutil.copy2(root/name,out/name)
 policy=(root/'app/src/main/assets/privacy-policy.txt').read_text(encoding='utf-8')
-(out/'privacy-policy.html').write_text('<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacyverklaring — Bitcoin Pulse</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;white-space:pre-wrap}</style><body>'+html.escape(policy)+'</body></html>',encoding='utf-8')
+(out/'privacy-policy.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy policy — Bitcoin Pulse</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;white-space:pre-wrap}</style><body>'+html.escape(policy)+'</body></html>',encoding='utf-8')
 excluded={'.gradle','.kotlin','.idea','.superdesign','build','deliverables','__pycache__','.git'}
 archive=out/f'Bitcoin-Pulse-{version}-source.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as bundle:

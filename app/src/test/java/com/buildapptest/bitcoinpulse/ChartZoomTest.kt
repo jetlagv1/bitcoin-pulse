@@ -22,14 +22,14 @@ class ChartZoomTest {
     @Test fun pinchAndButtonsHaveConsistentDirectionAndBounds() {
         assertEquals(24f,ChartZoom.pinch(36f,2f),0f)
         assertEquals(72f,ChartZoom.pinch(36f,.5f),0f)
-        assertEquals(270f,ChartZoom.pinch(72f,.1f),0f)
+        assertEquals(540f,ChartZoom.pinch(72f,.1f),0f)
         assertEquals(36f,ChartZoom.pinch(36f,Float.NaN),0f)
         assertEquals(60,ChartZoom.step(36,true));assertEquals(24,ChartZoom.step(36,false))
-        assertEquals(24,ChartZoom.step(24,false));assertEquals(120,ChartZoom.step(90,true));assertEquals(270,ChartZoom.step(270,true))
+        assertEquals(24,ChartZoom.step(24,false));assertEquals(120,ChartZoom.step(90,true));assertEquals(360,ChartZoom.step(270,true))
         assertEquals(0,ChartZoom.visible(90,0));assertEquals(17,ChartZoom.visible(90,17))
     }
     @Test fun everyZoomRetainsCloudFillUsingFullHistory() {
-        val history=(0 until 480).map { i -> Candle(i*14400L,70000.0+i*10,70100.0+i*10,69900.0+i*10,70050.0+i*10,1.0,i==479) }
+        val history=(0 until 720).map { i -> Candle(i*14400L,70000.0+i*10,70100.0+i*10,69900.0+i*10,70050.0+i*10,1.0,i==719) }
         for(count in ChartZoom.steps) {
             val on=CandleBitmap.render(history,"EUR",640,320,ichimoku=true,visibleCount=count)
             assertTrue("Filled cloud at $count candles",cloudFillPixels(on,true)>500)
@@ -38,7 +38,10 @@ class ChartZoomTest {
         }
         assertEquals(238,Ichimoku.required(90));assertEquals(418,Ichimoku.required(270))
         val short=history.takeLast(200)
-        assertTrue(CandleBitmap.render(short,"EUR",640,320,visibleCount=90).sameAs(CandleBitmap.render(short,"EUR",640,320,ichimoku=true,visibleCount=90)))
+        assertEquals(688,Ichimoku.required(540))
+        assertEquals(148, Ichimoku.calculate(short).first().index)
+        assertTrue("A partial history still plots valid cloud points",
+            cloudFillPixels(CandleBitmap.render(short,"EUR",640,320,ichimoku=true,visibleCount=90),true)>100)
     }
     @Test fun appZoomPersistsPerPeriod() {
         val context=RuntimeEnvironment.getApplication()

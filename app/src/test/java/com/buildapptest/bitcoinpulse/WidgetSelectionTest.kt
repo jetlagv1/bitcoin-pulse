@@ -54,7 +54,7 @@ class WidgetSelectionTest {
         val controller=Robolectric.buildActivity(WidgetChartPickerActivity::class.java,intent).setup()
         val root=controller.get().findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as LinearLayout
         val radios=(0 until root.childCount).map { root.getChildAt(it) }.filterIsInstance<RadioButton>()
-        assertFalse(radios.single { it.text=="4 uur" }.isEnabled)
+        assertFalse(radios.single { it.text=="4 hours" }.isEnabled)
         val decor=controller.get().window.decorView
         decor.measure(android.view.View.MeasureSpec.makeMeasureSpec(320,android.view.View.MeasureSpec.EXACTLY),android.view.View.MeasureSpec.makeMeasureSpec(400,android.view.View.MeasureSpec.AT_MOST))
         decor.layout(0,0,decor.measuredWidth,decor.measuredHeight)

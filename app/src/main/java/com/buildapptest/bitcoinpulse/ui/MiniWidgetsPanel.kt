@@ -28,34 +28,34 @@ internal fun MiniWidgetsPanel(snapshot: Snapshot,now: Long) {
     var revision by remember { mutableIntStateOf(0) }
     // The screen clock also refreshes this list after returning from the launcher's pin dialog.
     val ids=remember(now,revision) { com.buildapptest.bitcoinpulse.widget.WidgetSizing.ids(context).filter { it in MiniWidget.ids(context) || com.buildapptest.bitcoinpulse.widget.WidgetSizing.mode(context,it)==com.buildapptest.bitcoinpulse.widget.WidgetMode.MINI }.sorted() }
-    Surface(color=Color(0xFF182230),shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()) {
+    Surface(color=Color(0xFF0D1726),shape=RoundedCornerShape(24.dp),modifier=Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Text("Miniwidget · 1×1",fontSize=18.sp)
-            Text("Blokhoogte, fee-advies en BTC-prijs.",color=Color(0xFFBAC7DB),fontSize=13.sp)
-            Row(Modifier.fillMaxWidth().background(Color(0xFF243246),RoundedCornerShape(20.dp)).padding(12.dp),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+            Text("Mini widget · 1×1",fontSize=18.sp)
+            Text("Block height, fee estimate and BTC price.",color=Color(0xFFBAC7DB),fontSize=13.sp)
+            Row(Modifier.fillMaxWidth().background(Color(0xFF192B41),RoundedCornerShape(20.dp)).padding(12.dp),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
                 AndroidView(factory={ ctx -> MiniWidget.views(ctx,AppWidgetManager.INVALID_APPWIDGET_ID,snapshot.copy(currency="EUR"),80,88,now).apply(ctx,FrameLayout(ctx)) },
                     update={ view -> MiniWidget.views(context,AppWidgetManager.INVALID_APPWIDGET_ID,snapshot.copy(currency="EUR"),80,88,now).reapply(context,view) },
                     modifier=Modifier.size(80.dp,88.dp))
                 Column(Modifier.weight(1f).padding(top=12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text("Compact op je startscherm",fontSize=13.sp)
-                    Text("De BTC-prijs verschijnt als er genoeg ruimte is.",fontSize=12.sp,color=Color(0xFFBAC7DB))
+                    Text("Compact home screen view",fontSize=13.sp)
+                    Text("Tap to switch between price and block height. Both appear when space allows.",fontSize=12.sp,color=Color(0xFFBAC7DB))
                 }
             }
-            Button(onClick={ MiniWidget.pin(context) },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Miniwidget toevoegen") }
-            Text("Je miniwidgets",fontSize=16.sp)
-            if(ids.isEmpty()) Text("Voeg een miniwidget toe om de valuta per exemplaar in te stellen.",fontSize=12.sp,color=Color(0xFFBAC7DB))
+            Button(onClick={ MiniWidget.pin(context) },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Add mini widget") }
+            Text("Your mini widgets",fontSize=16.sp)
+            if(ids.isEmpty()) Text("Add a mini widget to choose its currency.",fontSize=12.sp,color=Color(0xFFBAC7DB))
             ids.forEachIndexed { index,id ->
                 val currency=WidgetCurrency.read(context,id,"EUR")
-                BoxWithConstraints(Modifier.fillMaxWidth().background(Color(0xFF243246),RoundedCornerShape(16.dp)).padding(12.dp)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().background(Color(0xFF192B41),RoundedCornerShape(16.dp)).padding(12.dp)) {
                     val choices: @Composable () -> Unit = {
                         Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                             listOf("EUR","USD").forEach { code ->
                                 OutlinedButton(onClick={
                                     if(WidgetCurrency.set(context,id,code)) { revision++;WidgetUpdates.render(context) }
-                                },modifier=Modifier.heightIn(min=48.dp).widthIn(min=68.dp).semantics { contentDescription="Widget ${index+1}: valuta $code";selected=currency==code },
+                                },modifier=Modifier.heightIn(min=48.dp).widthIn(min=68.dp).semantics { contentDescription="Widget ${index+1}: currency $code";selected=currency==code },
                                     contentPadding=PaddingValues(horizontal=10.dp),
-                                    border=BorderStroke(1.dp,if(currency==code)Color(0xFFFF8A1F)else Color(0xFF38485F)),
-                                    colors=ButtonDefaults.outlinedButtonColors(containerColor=if(currency==code)Color(0xFF38485F)else Color.Transparent,contentColor=if(currency==code)Color(0xFFFF8A1F)else Color(0xFFBAC7DB))) {
+                                    border=BorderStroke(1.dp,if(currency==code)Color(0xFFFF8A1F)else Color(0xFF395670)),
+                                    colors=ButtonDefaults.outlinedButtonColors(containerColor=if(currency==code)Color(0xFF395670)else Color.Transparent,contentColor=if(currency==code)Color(0xFFFF8A1F)else Color(0xFFBAC7DB))) {
                                     Text(if(code=="EUR")"€ EUR" else "$ USD",fontSize=12.sp)
                                 }
                             }
@@ -63,13 +63,13 @@ internal fun MiniWidgetsPanel(snapshot: Snapshot,now: Long) {
                     }
                     if(maxWidth<260.dp) Column(verticalArrangement=Arrangement.spacedBy(8.dp)) { Text("Widget ${index+1}",fontSize=14.sp);choices() }
                     else Row(horizontalArrangement=Arrangement.SpaceBetween,modifier=Modifier.fillMaxWidth()) {
-                        Column(Modifier.weight(1f).padding(top=6.dp)) { Text("Widget ${index+1}",fontSize=14.sp);Text("Miniwidget · 1×1",fontSize=10.sp,color=Color(0xFFBAC7DB)) }
+                        Column(Modifier.weight(1f).padding(top=6.dp)) { Text("Widget ${index+1}",fontSize=14.sp);Text("Mini widget · 1×1",fontSize=10.sp,color=Color(0xFFBAC7DB)) }
                         choices()
                     }
                 }
             }
-            Text("De valuta geldt alleen voor deze widget. Je kunt meerdere miniwidgets tegelijk toevoegen.",fontSize=12.sp,color=Color(0xFFBAC7DB))
-            Text("Bij weinig ruimte verdwijnt alleen de prijsregel. Het fee-advies is het geschatte tarief voor het volgende blok; bevestigingstijden kunnen afwijken.",fontSize=12.sp,color=Color(0xFFBAC7DB))
+            Text("Each widget has its own currency. You can add multiple mini widgets.",fontSize=12.sp,color=Color(0xFFBAC7DB))
+            Text("Tap to switch between block height and price. The next-block fee estimate stays visible. Confirmation times may vary.",fontSize=12.sp,color=Color(0xFFBAC7DB))
         }
     }
 }

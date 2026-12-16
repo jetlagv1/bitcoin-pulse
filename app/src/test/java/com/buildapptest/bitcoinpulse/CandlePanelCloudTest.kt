@@ -50,7 +50,7 @@ class CandlePanelCloudTest {
         activity.setContent {
             val s by repository.state.collectAsState()
             MaterialTheme(colorScheme=darkColorScheme(primary=Color(0xffff8a1f),onPrimary=Color(0xff17120d),onSurface=Color(0xfff7faff),secondaryContainer=Color(0xff243246))) {
-                Surface(color=Color(0xff182230),contentColor=Color(0xfff7faff)) {
+                Surface(color=Color(0xff0D1726),contentColor=Color(0xfff7faff)) {
                     Column(Modifier.verticalScroll(rememberScrollState())) { CandlePanel(s,repository,now,detailed=false) }
                 }
             }
@@ -64,12 +64,12 @@ class CandlePanelCloudTest {
         }
         val semantics=owner(activity.window.decorView)!!
         fun nodes()=semantics.getAllSemanticsNodes(false)
-        fun switch()=nodes().single { it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("Ichimoku cloud voor alle grafieken")==true && it.config.getOrNull(SemanticsActions.OnClick)!=null }
+        fun switch()=nodes().single { it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("Ichimoku cloud for all charts")==true && it.config.getOrNull(SemanticsActions.OnClick)!=null }
         assertFalse(repository.state.value.ichimoku)
         assertTrue(switch().config[SemanticsActions.OnClick].action!!.invoke())
         settle();assertTrue(repository.state.value.ichimoku)
         repository.setChartMode("combi");settle()
-        val images=nodes().filter { it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { text -> text.contains("-candles in EUR") }==true }
+        val images=nodes().filter { it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { text -> text.contains(" candles in EUR") }==true }
         assertEquals(3,images.size)
         assertTrue(repository.state.value.ichimoku)
         // Send real multi-pointer Android events through the scrollable Compose panel.
@@ -90,7 +90,7 @@ class CandlePanelCloudTest {
         touch(MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),100f)
         touch(MotionEvent.ACTION_UP,100f,1)
         assertEquals("Spreading fingers zooms in",24,repository.state.value.chartZoom["4h"])
-        assertEquals("Other Combi graph is independent",36,repository.state.value.chartZoom["1d"])
+        assertEquals("Other Multi graph is independent",36,repository.state.value.chartZoom["1d"])
         touch(MotionEvent.ACTION_DOWN,100f,1)
         touch(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),100f)
         touch(MotionEvent.ACTION_MOVE,60f)
@@ -98,8 +98,8 @@ class CandlePanelCloudTest {
         touch(MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),40f)
         touch(MotionEvent.ACTION_UP,40f,1)
         assertEquals("Bringing fingers together zooms out from the last viewport",60,repository.state.value.chartZoom["4h"])
-        val actions=nodes().first { it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { text -> text.startsWith("1 dag-candles") }==true }.config[SemanticsActions.CustomActions]
-        assertTrue(actions.single { it.label=="Uitzoomen" }.action())
+        val actions=nodes().first { it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { text -> text.startsWith("1 day candles") }==true }.config[SemanticsActions.CustomActions]
+        assertTrue(actions.single { it.label=="Zoom out" }.action())
         settle();assertEquals(60,repository.state.value.chartZoom["1d"])
         val image=android.graphics.Bitmap.createBitmap(decor.width,decor.height,android.graphics.Bitmap.Config.ARGB_8888)
         decor.draw(android.graphics.Canvas(image))

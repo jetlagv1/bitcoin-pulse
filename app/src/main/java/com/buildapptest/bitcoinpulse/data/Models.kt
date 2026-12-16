@@ -96,22 +96,22 @@ object Parse {
 
 object Format {
     fun preciseMoney(value: Double?, code: String): String = value?.let {
-        NumberFormat.getCurrencyInstance(if(code=="USD") Locale.US else Locale.GERMANY).apply {
+        NumberFormat.getCurrencyInstance(Locale.US).apply {
             currency=Currency.getInstance(code); minimumFractionDigits=2; maximumFractionDigits=2
         }.format(it)
     } ?: "—"
     fun money(value: Double?, currency: String, compact: Boolean = false): String {
         if (value == null) return "—"
         if (compact && value >= 10_000) return (if (currency == "USD") "$" else "€") + String.format(Locale.US, "%.1fk", value / 1000)
-        return NumberFormat.getCurrencyInstance(if (currency == "USD") Locale.US else Locale.GERMANY).apply {
+        return NumberFormat.getCurrencyInstance(Locale.US).apply {
             this.currency = Currency.getInstance(currency)
             maximumFractionDigits = 0
         }.format(value)
     }
-    fun number(value: Long?): String = value?.let { NumberFormat.getIntegerInstance(Locale.getDefault()).format(it) } ?: "—"
-    fun fee(value: Double?): String = value?.let { NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 2 }.format(it) } ?: "—"
-    fun time(millis: Long): String = if (millis <= 0) "Not updated" else DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(millis))
-    fun percent(quote: Quote?): String = quote?.let { String.format(Locale.getDefault(), "%+.2f%%", it.todayPercent) } ?: "—"
+    fun number(value: Long?): String = value?.let { NumberFormat.getIntegerInstance(Locale.US).format(it) } ?: "—"
+    fun fee(value: Double?): String = value?.let { NumberFormat.getNumberInstance(Locale.US).apply { maximumFractionDigits = 2 }.format(it) } ?: "—"
+    fun time(millis: Long): String = if (millis <= 0) "Not updated" else DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.US).withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(millis))
+    fun percent(quote: Quote?): String = quote?.let { String.format(Locale.US, "%+.2f%%", it.todayPercent) } ?: "—"
     fun blockAge(block: Block?, now: Long): String {
         if (block == null) return "—"
         val seconds = ((now / 1000) - block.timestamp).coerceAtLeast(0)

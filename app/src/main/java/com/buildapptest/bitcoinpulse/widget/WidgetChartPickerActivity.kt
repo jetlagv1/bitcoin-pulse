@@ -21,7 +21,7 @@ class WidgetChartPickerActivity : Activity() {
         if(slot !in 0 until settings.count) { finish();return }
         val scale=resources.displayMetrics.density
         fun dp(n: Int)=(n*scale).toInt()
-        title="Grafiek ${slot+1} · kies interval"
+        title="Chart ${slot+1} · choose interval"
         val root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(12));setBackgroundColor(Color.parseColor("#182230")) }
         for(period in PERIODS) {
             root.addView(RadioButton(this).apply {
@@ -32,7 +32,7 @@ class WidgetChartPickerActivity : Activity() {
                 setOnClickListener { if(WidgetCharts.select(this@WidgetChartPickerActivity,id,slot,period.id)) WidgetUpdates.render(this@WidgetChartPickerActivity);finish() }
             },LinearLayout.LayoutParams(-1,dp(48)))
         }
-        root.addView(TextView(this).apply { text="Annuleren";setTextColor(Color.parseColor("#FF8A1F"));gravity=android.view.Gravity.CENTER_VERTICAL;minHeight=dp(48);setOnClickListener { finish() } })
+        root.addView(TextView(this).apply { text="Cancel";setTextColor(Color.parseColor("#FF8A1F"));gravity=android.view.Gravity.CENTER_VERTICAL;minHeight=dp(48);setOnClickListener { finish() } })
         setContentView(root)
         setFinishOnTouchOutside(true)
     }

@@ -1,3 +1,9 @@
+# Mini 1.9.0 / OWL 6.0
+
+Tap to switch between the block height and the BTC price. The next-block fee remains visible. Larger mini tiles (at least 96 × 96 dp with sufficient text space) also show the secondary value. Stale data can show a warning. At 160 × 160 dp the widget switches to Compact.
+
+## Historical notes
+
 # Bitcoin Pulse · Mini 1×1
 
 Beschikbaar vanaf Bitcoin Pulse **1.7.0 (versionCode 20)**.
@@ -31,7 +37,7 @@ De miniwidget deelt de bestaande gegevenscache en achtergrondtaak met de andere 
 
 Vanaf **1.7.1 (versionCode 21)** is dezelfde miniwidget ook beschikbaar voor Omalauncher. Open het onderdeel **Omalauncher** onderaan het tabblad Widgets, kies EUR of USD en tik op **Miniwidget toevoegen aan Omalauncher**. Voeg elk exemplaar apart toe. Tik later op een geïmporteerde miniwidget om blokhoogte en BTC-prijs bovenaan te wisselen. De valuta blijft de vóór het toevoegen gekozen valuta; Omalauncher bewaart die instellingen zelf. Zie [OMALAUNCHER.md](OMALAUNCHER.md).
 
-De bestaande grote en compacte widgets blijven beschikbaar; alle Omalauncher-startformaten gebruiken nu OWL 5.1. Oude geïmporteerde OWL-kopieën moeten hiervoor eenmaal worden vervangen. Wijzigingen worden voortaan voor beide launcheruitvoeringen samen uitgewerkt.
+De bestaande grote en compacte widgets blijven beschikbaar; alle Omalauncher-startformaten gebruiken nu OWL 6.0. Oude geïmporteerde OWL-kopieën moeten hiervoor eenmaal worden vervangen. Wijzigingen worden voortaan voor beide launcheruitvoeringen samen uitgewerkt.
 
 ## Voorbeelden uit de Android-layout
 

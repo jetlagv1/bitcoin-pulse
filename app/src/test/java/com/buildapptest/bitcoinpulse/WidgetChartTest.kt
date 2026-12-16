@@ -35,10 +35,10 @@ class WidgetChartTest {
         val context=RuntimeEnvironment.getApplication()
         val views=RemoteViews(context.packageName,if(height<600)R.layout.widget_expanded_dense else R.layout.widget_expanded)
         WidgetUpdates.charts(views,snapshot,selection ?: if(mode=="combi")WidgetCharts() else WidgetCharts(mode,PERIODS.first { it.id!=mode }.id,1),320,height,now,zooms=zooms)
-        views.setTextViewText(R.id.widget_ichimoku,"Cloud ${if(snapshot.ichimoku)"Aan" else "Uit"}")
+        views.setTextViewText(R.id.widget_ichimoku,"Cloud ${if(snapshot.ichimoku)"on" else "off"}")
         views.setTextViewText(R.id.widget_price,"€ 96.420")
-        views.setTextViewText(R.id.widget_change,"+2,40% vandaag UTC")
-        views.setTextViewText(R.id.widget_block,"Blok 971.613")
+        views.setTextViewText(R.id.widget_change,"+2,40% today UTC")
+        views.setTextViewText(R.id.widget_block,"Block 971.613")
         views.setTextViewText(R.id.widget_age,"4 min · 14:32")
         views.setTextViewText(R.id.widget_tx,"4.359")
         views.setTextViewText(R.id.widget_pool,"F2Pool")
@@ -65,12 +65,12 @@ class WidgetChartTest {
         val root=layout("4h",620)
         assertNotNull(root.findViewById<ImageView>(R.id.chart_image_1).drawable)
         assertEquals(View.GONE,root.findViewById<View>(R.id.chart_hint).visibility)
-        assertTrue(root.findViewById<TextView>(R.id.chart_label_1).text.contains("4 uur"))
+        assertTrue(root.findViewById<TextView>(R.id.chart_label_1).text.contains("4 hours"))
     }
     @Test fun comboUsesOnlyTwoIndependentCharts() {
         val root=layout("combi",800)
         assertEquals(View.VISIBLE,root.findViewById<View>(R.id.chart_image_2).visibility)
-        assertTrue(root.findViewById<TextView>(R.id.chart_label_2).text.contains("1 dag"))
+        assertTrue(root.findViewById<TextView>(R.id.chart_label_2).text.contains("1 day"))
     }
     @Test fun comboAtSmallSizeKeepsBothChartsVisible() {
         val root=layout("combi",560)
@@ -86,7 +86,7 @@ class WidgetChartTest {
     }
     @Test fun emptyHistoryStillInflatesWithAnHonestMissingDataState() {
         val root=layout("1w",620,Snapshot())
-        assertTrue(root.findViewById<TextView>(R.id.chart_label_1).contentDescription.contains("geen data"))
+        assertTrue(root.findViewById<TextView>(R.id.chart_label_1).contentDescription.contains("no data"))
     }
     @Test fun cloudIsIncludedInEveryCombinationChart() {
         val history=(0 until 480).map { i -> Candle(1791576000+i*14400L,70000.0+i*10,70100.0+i*10,69900.0+i*10,70050.0+i*10,1.0,i==479) }
@@ -94,7 +94,7 @@ class WidgetChartTest {
         val root=layout("combi",840,state)
         for(id in listOf(R.id.chart_image_1,R.id.chart_image_2)) {
             val image=(root.findViewById<ImageView>(id).drawable as android.graphics.drawable.BitmapDrawable).bitmap
-            assertTrue("Each Combi chart needs its own green cloud area",cloudFillPixels(image,true)>100)
+            assertTrue("Each Multi chart needs its own green cloud area",cloudFillPixels(image,true)>100)
         }
     }
     @Test fun compactZoomHeadersKeepIndependentCountsAndDisableLimits() {
@@ -102,9 +102,9 @@ class WidgetChartTest {
         val state=s.copy(ichimoku=true,candles=PERIODS.associate { candleKey("EUR",it.id) to Source(history,now) })
         val root=layout("combi",840,state,mapOf("4h" to 24,"1d" to 270,"1w" to 60))
         for((id,count) in listOf(R.id.chart_count_1 to "24",R.id.chart_count_2 to "270"))
-            assertEquals(count,root.findViewById<TextView>(id).text.toString())
+            assertEquals("$count ▾",root.findViewById<TextView>(id).text.toString())
         assertFalse(root.findViewById<View>(R.id.chart_plus_1).isEnabled)
-        assertFalse(root.findViewById<View>(R.id.chart_minus_2).isEnabled)
+        assertTrue(root.findViewById<View>(R.id.chart_minus_2).isEnabled)
         val header=root.findViewById<View>(R.id.chart_header_1)
         val button=root.findViewById<View>(R.id.chart_minus_1)
         assertEquals("No separate control row",40,header.height)

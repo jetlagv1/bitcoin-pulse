@@ -77,22 +77,22 @@ class OwlAdaptiveTest {
                 val source=program.globals.filterIsInstance<Global.Source>().first { it.name=="usd4h" }
                 assertEquals(mode=="network",source.arg!!(inst.root)!=Null)
                 val labels=nodes().map { text(it) }
-                if(mode=="mini")assertTrue(labels.contains("971.890"))
+                if(mode=="mini")assertTrue(labels.contains("#971,890"))
                 if(mode=="compact") {
-                    assertTrue(labels.contains("Blok #971.890"));assertTrue(labels.contains("3 sat/vB"))
+                    assertTrue(labels.contains("Block #971,890"));assertTrue(labels.contains("3 sat/vB"))
                     assertEquals(h>=240,labels.any { it.contains("Foundry USA") })
                     assertEquals(h>=300,labels.any { it.startsWith("Mempool") })
-                    tap("BTC/USD ▾");assertEquals(Str("EUR"),inst.get("currency"));tap("BTC/EUR ▾")
+                    tap("USD ▾");assertEquals(Str("EUR"),inst.get("currency"));tap("EUR ▾")
                     tap("↻");assertTrue(inst.actions.contains("refresh"))
                 }
                 if(mode=="network") {
-                    assertTrue(labels.containsAll(listOf("4 uur ▾","1 week ▾","Cloud Aan")))
+                    assertTrue(labels.containsAll(listOf("4 hours ▾","1 week ▾","Cloud on")))
                     tap("USD ▾");tap("EUR ▾")
-                    tap("4 uur ▾");tap("1 dag");tap("1 dag ▾");tap("4 uur")
-                    tap("Cloud Aan");tap("Cloud Uit")
+                    tap("4 hours ▾");tap("1 day");tap("1 day ▾");tap("4 hours")
+                    tap("Cloud on");tap("Cloud off")
                 } else for(node in nodes()) {
                     val layouts=mutableListOf<TextLayoutResult>();node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
-                    assertTrue("$asset $w x $h overflow: ${text(node)}",layouts.all { !it.hasVisualOverflow })
+                    assertTrue("$asset $w x $h overflow: ${text(node)} ${node.boundsInRoot} ${layouts.map { it.size }}",layouts.all { !it.hasVisualOverflow })
                     assertTrue("$asset $w x $h bounds: ${text(node)} ${node.boundsInRoot}",node.boundsInRoot.bottom<=height+1 && node.boundsInRoot.right<=width+1)
                 }
                 assertEquals(Str("USD"),inst.get("currency"));assertEquals(Num(240.0),inst.get("interval"));assertEquals(Num(10080.0),inst.get("interval2"));assertEquals(Num(270.0),inst.get("zoom4h"));assertEquals(TRUE,inst.get("ichimoku"))

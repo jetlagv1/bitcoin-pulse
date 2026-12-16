@@ -4,7 +4,7 @@ Native Android Bitcoin dashboard and home-screen widget.
 
 ## Build the current source
 
-Current version: **1.8.2**, versionCode **24**. Open this repository in Android Studio with Java 17 and Android SDK 36 installed, or configure your SDK path in a local `local.properties` and run:
+Current version: **1.9.0**, versionCode **25**. Open this repository in Android Studio with Java 17 and Android SDK 36 installed, or configure your SDK path in a local `local.properties` and run:
 
 ```sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
@@ -20,7 +20,7 @@ Release builds now enable R8 code optimization, shrinking, obfuscation and resou
 
 ## Mini tap (1.8.1)
 
-Tapping a mini tile swaps block height and BTC price in the primary slot, keeping the fee estimate and the instance's currency unchanged. If there is room for the secondary value, it swaps into that slot. The price can therefore be viewed even on the smallest tile. This works in Android and OWL 5.1; compact/network behavior and resizing are unchanged.
+Tapping a mini tile swaps block height and BTC price in the primary slot, keeping the fee estimate and the instance's currency unchanged. If there is room for the secondary value, it swaps into that slot. The price can therefore be viewed even on the smallest tile. This works in Android and OWL 6.0; compact/network behavior and resizing are unchanged.
 
 ## Adaptive widgets (1.8.0)
 
@@ -42,11 +42,11 @@ English explanatory paragraphs, empty/error-state explanations and widget-instal
 
 ## Resizable widgets (1.6.0)
 
-Choose one or two widget charts in the app's **Widgets** tab or toggle the compact **1 ↔ / 2 ↔** button beside refresh inside an individual widget. The widget no longer has a graph-count row. The app setting updates existing standard widgets and defaults for newly added widgets. The widget button changes only its own count and remembers the selected periods. For Omalauncher, choose the count and reimport OWL 4.5 from the app; imported OWL copies remain independent.
+Choose one or two widget charts in the app's **Widgets** tab or toggle the compact **1 / 2** button beside refresh inside an individual widget. The widget no longer has a graph-count row. The app setting updates existing standard widgets and defaults for newly added widgets. The widget button changes only its own count and remembers the selected periods. For Omalauncher, choose the count and reimport OWL 4.5 from the app; imported OWL copies remain independent.
 
-The graph widget starts at 4×5 cells and remains vertically and horizontally resizable, including 4×6. Actual cell dimensions depend on the launcher. A single chart receives all remaining height at every size while retaining median block fee, mempool, fee advice, source, candle status and cloud parameters. Both widget types use an inline period row, without opening an activity. Two-chart layouts retain their compact presentation. The Android minimum resize height is 320 dp; exceptionally short two-chart layouts omit the fee row. Larger layouts include median block fee and mempool data. The separate network-only widget is unchanged. Dashboard charts still support three Combi intervals and two-finger zoom.
+The graph widget starts at 4×5 cells and remains vertically and horizontally resizable, including 4×6. Actual cell dimensions depend on the launcher. A single chart receives all remaining height at every size while retaining median block fee, mempool, fee advice, source, candle status and cloud parameters. Both widget types use an inline period row, without opening an activity. Two-chart layouts retain their compact presentation. The Android minimum resize height is 320 dp; exceptionally short two-chart layouts omit the fee row. Larger layouts include median block fee and mempool data. The separate network-only widget is unchanged. Dashboard charts still support three Multi intervals and two-finger zoom.
 
-Both widget types offer EUR/USD, one/two charts, periods, cloud and zoom directly in the widget. Zoom reaches 270 candles (24/36/60/90/120/180/270); 480 stored candles retain complete Ichimoku coverage. App charts use two-finger zoom over the same range.
+Both widget types offer EUR/USD, one/two charts, periods, cloud and zoom directly in the widget. Tap the number between − and + for 24/36/60/90/120/180/270/360/450/540 candles. Up to 720 records are kept. At 540 candles the full cloud requires 688 records. With shorter histories the cloud starts at the first valid point. App charts use two-finger zoom over the same range.
 
 See [WIDGET-GRAPHS.md](WIDGET-GRAPHS.md) and [WIDGET-APPEARANCE.md](WIDGET-APPEARANCE.md).
 

@@ -28,9 +28,9 @@ class AppSmokeTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             assertTrue("Dashboard should open", device.wait(Until.hasObject(By.text("Bitcoin Pulse")), 30_000))
             device.wait(Until.findObject(By.text("USD")), 10_000).click()
-            UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text("1 dag"))
-            device.findObject(By.text("1 dag")).click()
-            assertTrue(device.wait(Until.hasObject(By.textContains("1 dag per candle")),10_000))
+            UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text("1 day"))
+            device.findObject(By.text("1 day")).click()
+            assertTrue(device.wait(Until.hasObject(By.textContains("1 day per candle")),10_000))
             UiScrollable(UiSelector().scrollable(true)).scrollToBeginning(10)
             device.wait(Until.findObject(By.text("Widgets")), 10_000).click()
             assertTrue("Currency preference must reach widget previews", device.wait(Until.hasObject(By.text("Bitcoin · USD")), 10_000))

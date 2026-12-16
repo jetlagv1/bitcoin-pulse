@@ -87,12 +87,17 @@ class WidgetInlineTest {
                 val minus=if(slot==0)R.id.chart_minus_1 else R.id.chart_minus_2
                 val plus=if(slot==0)R.id.chart_plus_1 else R.id.chart_plus_2
                 val period=if(slot==0)saved.first else saved.second
-                for(target in listOf(60,90,120,180,270)) {
+                click(render(),if(slot==0) R.id.chart_count_1 else R.id.chart_count_2)
+                click(render(),if(slot==0) R.id.zoom_1_540 else R.id.zoom_2_540)
+                assertEquals(540,WidgetUpdates.zooms(context,71).getValue(period))
+                click(render(),if(slot==0) R.id.chart_count_1 else R.id.chart_count_2)
+                click(render(),if(slot==0) R.id.zoom_1_36 else R.id.zoom_2_36)
+                for(target in listOf(60,90,120,180,270,360,450,540)) {
                     click(render(),minus)
                     assertEquals(target,WidgetUpdates.zooms(context,71).getValue(period))
                 }
                 assertFalse(render().findViewById<View>(minus).isEnabled)
-                for(target in listOf(180,120,90,60,36)) {
+                for(target in listOf(450,360,270,180,120,90,60,36)) {
                     click(render(),plus)
                     assertEquals(target,WidgetUpdates.zooms(context,71).getValue(period))
                 }

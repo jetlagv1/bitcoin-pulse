@@ -1,21 +1,37 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root"
     android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
     android:padding="10dp" android:background="@drawable/widget_background" android:contentDescription="@string/open_app">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:id="@+id/widget_currency" style="@style/WidgetLabel" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="BTC/EUR ▾"/>
-        <ImageButton android:id="@+id/widget_refresh" android:layout_width="48dp" android:layout_height="48dp" android:padding="10dp"
-            android:background="@drawable/widget_inner" android:src="@drawable/ic_refresh" android:contentDescription="@string/refresh"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/compact_logo" style="@style/WidgetNumber" android:layout_width="16dp" android:layout_height="16dp" android:gravity="center" android:text="₿" android:textColor="#FFFFFF" android:textSize="11sp" android:background="@drawable/bitcoin_disc"/>
+        <TextView android:id="@+id/compact_title" style="@style/WidgetNumber" android:layout_width="0dp" android:layout_weight="1" android:text="Bitcoin Pulse" android:paddingStart="2dp" android:textStyle="bold"/>
+        <TextView android:id="@+id/widget_currency" style="@style/WidgetLabel" android:layout_width="39dp" android:layout_height="match_parent" android:gravity="center" android:text="EUR ▾"/>
+        <ImageButton android:id="@+id/widget_refresh" android:layout_width="32dp" android:layout_height="48dp" android:padding="6dp" android:background="@drawable/compact_refresh" android:src="@drawable/ic_refresh" android:contentDescription="@string/refresh"/>
     </LinearLayout>
     <TextView android:id="@+id/widget_price" style="@style/WidgetNumber" android:layout_width="match_parent" android:textSize="26sp" android:text="—"/>
-    <TextView android:id="@+id/compact_block" style="@style/WidgetNumber" android:layout_width="match_parent" android:layout_marginTop="2dp" android:textColor="#49CFFF" android:textSize="15sp" android:text="Blok —"/>
-    <TextView android:id="@+id/widget_next" style="@style/WidgetNumber" android:layout_width="match_parent" android:layout_marginTop="2dp" android:textColor="#FF8A1F" android:textSize="14sp" android:text="— sat/vB"/>
     <TextView android:id="@+id/compact_change" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_marginTop="2dp" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/compact_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/widget_block_frame">
+    <TextView android:id="@+id/compact_block" style="@style/WidgetNumber" android:layout_width="match_parent" android:layout_marginTop="2dp" android:textColor="#43DBF8" android:textSize="15sp" android:text="Block —"/>
     <TextView android:id="@+id/compact_age" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_marginTop="4dp" android:visibility="gone"/>
     <TextView android:id="@+id/compact_tx" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_marginTop="2dp" android:visibility="gone"/>
     <TextView android:id="@+id/compact_median" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_marginTop="4dp" android:visibility="gone"/>
+    </LinearLayout>
+    <TextView android:id="@+id/compact_estimates" style="@style/WidgetLabel" android:textSize="10sp" android:text="Estimated fees" android:textStyle="bold"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout style="@style/FeeColumn" android:id="@+id/col_0" android:gravity="start">
+          <TextView android:id="@+id/widget_next" style="@style/WidgetNumber" android:textColor="#FF8A1F" android:textSize="12sp"/>
+          <TextView android:id="@+id/fee_label_0" style="@style/WidgetLabel" android:text="Next block" android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout style="@style/FeeColumn" android:id="@+id/col_1" android:gravity="start">
+          <TextView android:id="@+id/compact_half" style="@style/WidgetNumber" android:textColor="#F7FAFF" android:textSize="12sp"/>
+          <TextView android:id="@+id/fee_label_1" style="@style/WidgetLabel" android:text="~30 min" android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout style="@style/FeeColumn" android:id="@+id/col_2" android:gravity="start">
+          <TextView android:id="@+id/compact_hour" style="@style/WidgetNumber" android:textColor="#F7FAFF" android:textSize="12sp"/>
+          <TextView android:id="@+id/fee_label_2" style="@style/WidgetLabel" android:text="~1 hour" android:textSize="10sp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/compact_next_label" style="@style/WidgetLabel" android:text="Next block" android:textSize="10sp"/>
+    </LinearLayout>
     <TextView android:id="@+id/compact_mempool" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_marginTop="2dp" android:visibility="gone"/>
-    <TextView android:id="@+id/compact_half" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_marginTop="4dp" android:visibility="gone"/>
-    <TextView android:id="@+id/compact_hour" style="@style/WidgetLabel" android:layout_width="match_parent" android:layout_marginTop="2dp" android:visibility="gone"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:gravity="bottom" android:minHeight="14dp">
         <TextView android:id="@+id/widget_updated" style="@style/WidgetLabel" android:layout_width="match_parent" android:textSize="11sp"/>
     </LinearLayout>

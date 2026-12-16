@@ -47,7 +47,7 @@ class OwlRenderTest {
     @Test fun sharedAppearanceFixtureRendersAtSameSizeAsStandardWidget() {
         val context=RuntimeEnvironment.getApplication()
         val program=Compiler.compile(context.assets.open("bitcoin-pulse.owl").bufferedReader().use { it.readText() })
-        val inst=WidgetInstance(program);val now=System.currentTimeMillis()
+        val inst=WidgetInstance(program);inst.setTile(1,1,360.0,840.0);val now=System.currentTimeMillis()
         inst.set("now",Num(now/1000.0));inst.set("ichimoku",TRUE)
         for((name,raw) in com.buildapptest.bitcoinpulse.WidgetVisualFixture.data(now)) inst.set(name,Obj(mapOf("ok" to TRUE,"out" to Json.parseOrText(raw))))
         program.triggers.forEach { it.action.run(inst.root,emptyList()) }
@@ -69,7 +69,7 @@ class OwlRenderTest {
         }
         val nodes=owner(decor)!!.getAllSemanticsNodes(false)
         val anchors=org.json.JSONObject()
-        for((name,text) in listOf("price" to "€ 72.521,90","cloud" to "Cloud Aan","first" to "4 uur ▾","second" to "1 dag ▾","block" to "Blok #971.890","fee" to "3 sat/vB","mempool" to "Mempool 18.420 tx · 12,8 vMB","refresh" to "↻")) {
+        for((name,text) in listOf("price" to "€ 72,521.90","cloud" to "Cloud on","first" to "4 hours ▾","second" to "1 day ▾","block" to "Block #971,890","fee" to "3 sat/vB","mempool" to "Mempool 18,420 tx · 12.8 vMB","refresh" to "↻")) {
             val node=nodes.first { it.config.getOrNull(SemanticsProperties.Text)?.any { t -> t.text==text }==true }
             anchors.put(name,node.boundsInRoot.center.y/density)
         }
@@ -139,8 +139,8 @@ class OwlRenderTest {
             fun nodeText(n: androidx.compose.ui.semantics.SemanticsNode) = n.config.getOrNull(SemanticsProperties.Text)!!.joinToString { it.text }
             fun verifyText() {
                 val nodes = textNodes()
-                assertTrue(nodes.any { nodeText(it).startsWith("Blok #") })
-                assertTrue(nodes.any { nodeText(it) == "Volgend blok" })
+                assertTrue(nodes.any { nodeText(it).startsWith("Block #") })
+                assertTrue(nodes.any { nodeText(it) == "Next block" })
                 for (node in nodes) {
                     val text = nodeText(node)
                     val layouts = mutableListOf<TextLayoutResult>()
@@ -157,7 +157,7 @@ class OwlRenderTest {
                 decor.draw(Canvas(bitmap))
                 val output=File("build/reports/omalauncher-native").apply { mkdirs() }
                 File(output,"omalauncher-$width-$suffix.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
-                val caption=textNodes().first { nodeText(it).startsWith("Laatste candle") }.boundsInRoot
+                val caption=textNodes().first { nodeText(it).startsWith("Next candle in") }.boundsInRoot
                 val chartStart=(caption.top-116*density).toInt().coerceAtLeast(0)
                 val chartEnd=caption.top.toInt().coerceAtMost(bitmap.height)
                 var red=0;var green=0
@@ -168,7 +168,7 @@ class OwlRenderTest {
                     assertTrue("Cloud boundaries must be drawn",boundaries>10)
                 }
                 assertTrue("Red and green must survive a green launcher theme: red=$red green=$green", red>10 && green>10)
-                assertEquals("Opaque widget background",0xff182230.toInt(),bitmap.getPixel(bitmap.width/2,4))
+                assertEquals("Opaque widget background",0xff0D1726.toInt(),bitmap.getPixel(bitmap.width/2,4))
             }
             capture("eur")
             fun tap(text: String) {
@@ -178,7 +178,7 @@ class OwlRenderTest {
                 }
                 settle();settle()
             }
-            tap("Cloud Uit");assertEquals(TRUE,inst.get("ichimoku"));settle();verifyText();capture("cloud")
+            tap("Cloud off");assertEquals(TRUE,inst.get("ichimoku"));settle();verifyText();capture("cloud")
             fun verifyCloud(currency: String, sourceName: String, slot: Int=0) {
                 val rows=com.buildapptest.bitcoinpulse.data.CandleParser.parse(File("../../.tools/omalauncher-reference/data/$sourceName.json").readText(),currency)
                 val count=(inst.get("zoomCounts") as Lst).items[slot].num()!!.toInt()
@@ -197,8 +197,9 @@ class OwlRenderTest {
             tap("−");assertEquals(Num(90.0),inst.get("zoom4h"));verifyCloud("EUR","eur4h");verifyText();capture("zoom-90")
             for(count in listOf(120,180,270)) { tap("−");assertEquals(Num(count.toDouble()),inst.get("zoom4h"));verifyCloud("EUR","eur4h") }
             verifyText();capture("zoom-270")
-            tap("−");assertEquals(Num(270.0),inst.get("zoom4h"))
-            repeat(6) { tap("+") };assertEquals(Num(24.0),inst.get("zoom4h"));verifyCloud("EUR","eur4h");verifyText();capture("zoom-24")
+            tap("270 ▾");verifyText();tap("540");assertEquals(Num(540.0),inst.get("zoom4h"));verifyCloud("EUR","eur4h")
+            tap("−");assertEquals(Num(540.0),inst.get("zoom4h"))
+            repeat(9) { tap("+") };assertEquals(Num(24.0),inst.get("zoom4h"));verifyCloud("EUR","eur4h");verifyText();capture("zoom-24")
             tap("+");assertEquals(Num(24.0),inst.get("zoom4h"))
             assertEquals(Num(36.0),inst.get("zoomDay"));assertEquals(Num(36.0),inst.get("zoomWeek"))
             tap("−");assertEquals(Num(36.0),inst.get("zoom4h"))
@@ -207,19 +208,19 @@ class OwlRenderTest {
                 program.triggers.last().action.run(inst.root,emptyList())
                 verifyCloud(code,code.lowercase()+name)
                 val zoomName=when(name){"4h"->"zoom4h";"Day"->"zoomDay";else->"zoomWeek"}
-                inst.set(zoomName,Num(270.0));verifyCloud(code,code.lowercase()+name)
+                inst.set(zoomName,Num(540.0));verifyCloud(code,code.lowercase()+name)
                 inst.set(zoomName,Num(36.0))
             }
             inst.set("currency",Str("EUR"));inst.set("interval",Num(240.0));program.triggers.last().action.run(inst.root,emptyList());settle()
-            tap("Cloud Aan");assertEquals(FALSE,inst.get("ichimoku"));settle()
+            tap("Cloud on");assertEquals(FALSE,inst.get("ichimoku"));settle()
             assertTrue((inst.get("clouds") as Lst).items.all { (it as Lst).items.isEmpty() })
-            tap("Cloud Uit")
+            tap("Cloud off")
             tap("EUR ▾"); assertEquals(Str("USD"),inst.get("currency"))
             program.triggers.last().action.run(inst.root, emptyList());settle();verifyText();capture("usd")
-            tap("4 uur ▾");verifyText();assertEquals(Num(0.0),inst.get("picker"));capture("picker")
+            tap("4 hours ▾");verifyText();assertEquals(Num(0.0),inst.get("picker"));capture("picker")
             tap("1 week");assertEquals(Num(10080.0),inst.get("interval"));verifyCloud("USD","usdWeek")
-            tap("1 week ▾");assertEquals(Num(0.0),inst.get("picker"));tap("4 uur");assertEquals("First slot returns to four hours",Num(240.0),inst.get("interval"))
-            tap("1 dag ▾");assertEquals("Second picker opens",Num(1.0),inst.get("picker"));capture("second-picker");tap("1 week")
+            tap("1 week ▾");assertEquals(Num(0.0),inst.get("picker"));tap("4 hours");assertEquals("First slot returns to four hours",Num(240.0),inst.get("interval"))
+            tap("1 day ▾");assertEquals("Second picker opens",Num(1.0),inst.get("picker"));capture("second-picker");tap("1 week")
             assertEquals(Num(10080.0),inst.get("interval2"));verifyCloud("USD","usdWeek",1)
             for((first,second) in listOf(240.0 to 1440.0,240.0 to 10080.0,1440.0 to 10080.0)) {
                 inst.set("interval",Num(first));inst.set("interval2",Num(second));settle();verifyText()
@@ -227,9 +228,9 @@ class OwlRenderTest {
                 verifyCloud("USD",names.getValue(first));verifyCloud("USD",names.getValue(second),1)
             }
             capture("two-charts")
-            tap("2 ↔");assertEquals(Num(1.0),inst.get("graphCount"));settle();settle();verifyText()
-            assertEquals(1,textNodes().count { nodeText(it).endsWith(" ▾") && !nodeText(it).startsWith("USD") })
-            tap("1 ↔");assertEquals(Num(2.0),inst.get("graphCount"));settle();settle();verifyText()
+            tap("1");assertEquals(Num(1.0),inst.get("graphCount"));settle();settle();verifyText()
+            assertEquals(1,textNodes().count { nodeText(it) in listOf("4 hours ▾","1 day ▾","1 week ▾") })
+            tap("2");assertEquals(Num(2.0),inst.get("graphCount"));settle();settle();verifyText()
             val saved=(inst.get("histories") as Lst).items[1]
             inst.set("usdWeek",Obj(mapOf("ok" to FALSE)))
             program.triggers.forEach { it.action.run(inst.root,emptyList()) };settle()

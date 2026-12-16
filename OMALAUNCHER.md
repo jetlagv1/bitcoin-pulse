@@ -2,17 +2,17 @@
 
 Dit is ondersteuning voor **Omalauncher van Simon Schubert**, pakket `dev.omalauncher`, met OWL-taalversie 8. De widget is een apart OWL-bestand en vereist geen Linux-installatie.
 
-Alle drie de startformaten gebruiken nu **OWL 5.1** en groeien automatisch van mini naar compact naar network. Een miniwidget kan dus na vergroten grafieken tonen; verkleinen behoudt zijn valuta en grafiekinstellingen. Een brede én hoge ruimte van minimaal 250×320 dp krijgt de networkweergave. Compact begint bij 160×160 dp en voegt bij meer hoogte extra gegevens toe. Zie [ADAPTIVE-WIDGETS.md](ADAPTIVE-WIDGETS.md).
+Alle drie de startformaten gebruiken nu **OWL 6.0** en groeien automatisch van mini naar compact naar network. Een miniwidget kan dus na vergroten grafieken tonen; verkleinen behoudt zijn valuta en grafiekinstellingen. Een brede én hoge ruimte van minimaal 250×320 dp krijgt de networkweergave. Compact begint bij 160×160 dp en voegt bij meer hoogte extra gegevens toe. Zie [ADAPTIVE-WIDGETS.md](ADAPTIVE-WIDGETS.md).
 
 **Vervang oude geïmporteerde OWL-widgets één keer** om dit gedrag te krijgen. Omalauncher bewaart zelfstandige kopieën; alleen de APK bijwerken vervangt die niet. Je kunt onderaan het tabblad Widgets kiezen uit network, compact en mini als startformaat. Daarna schaalt elk exemplaar in beide richtingen mee.
 
-Versie **1.8.2** wijzigt alleen de Android-releaseoptimalisatie. De drie OWL-bronnen blijven byte-voor-byte gelijk aan 5.1. Heb je die versie al geïmporteerd, dan hoef je voor deze update niet opnieuw te importeren.
+Versie **1.9.0** bevat OWL 6.0. Importeer elke gebruikte variant opnieuw. Verwijder oude exemplaren pas nadat de nieuwe widgets werken.
 
 ## Mini 1×1 toevoegen
 
 1. Open Bitcoin Pulse → **Widgets** en ga naar het onderdeel **Omalauncher** onderaan.
 2. Kies bij **Miniwidget · 1×1** de beginvaluta **€ EUR / $ USD**.
-3. Tik op **Miniwidget toevoegen aan Omalauncher** en bevestig de import.
+3. Tik op **Add mini widget to Omalauncher** en bevestig de import.
 4. Voeg op dezelfde manier nog een exemplaar toe met de andere valuta. Elk exemplaar heeft eigen, door Omalauncher bewaarde instellingen.
 5. Tik op een geplaatste miniwidget om blokhoogte en BTC-prijs bovenaan te wisselen. Het fee-advies blijft staan; de valuta blijft ongewijzigd. Er zijn geen extra knoppen nodig.
 
@@ -24,17 +24,17 @@ De gegevensbronnen worden ongeveer elke minuut opgevraagd wanneer Omalauncher de
 
 ## Installeren
 
-1. Installeer of update Omalauncher en Bitcoin Pulse **1.8.2 (versionCode 24)**.
+1. Installeer of update Omalauncher en Bitcoin Pulse **1.9.0 (versionCode 25)**.
 2. Heb je de oude widget al toegevoegd? Verwijder die eerst uit Omalauncher. Een app-update vervangt Omalaunchers eigen kopie niet automatisch.
-3. Open Bitcoin Pulse → **Widgets**, kies één of twee grafieken en tik op **Toevoegen aan Omalauncher**.
+3. Open Bitcoin Pulse → **Widgets**, kies één of twee grafieken en tik op **Add to Omalauncher**.
 4. Lees Omalaunchers importcontrole en bevestig het toevoegen.
 5. Houd de widget ingedrukt om hem te verplaatsen of te vergroten. Network begint op 4×5; vergroten naar 4×6 of groter en verkleinen tot mini blijven mogelijk. De compacte indeling past grafiekhoogtes aan de beschikbare ruimte aan. De launcher bepaalt de celmaten; vergroot de widget als de inhoud niet geheel past. Bij één grafiek blijft alle informatie in de widget staan en neemt de grafiek de vrije hoogte in. De tweegrafiekweergave behoudt scrollen bij weinig ruimte.
 
-De knop EUR/USD wisselt de valuta. Kies het eerste aantal in de app vóór het importeren; deze keuze geldt ook wanneer een mini- of compactwidget later naar network groeit. Daarna wissel je direct in de widget met **1 ↔ / 2 ↔** naast verversen. Tik op elke titel met ▾ om 4 uur, 1 dag of 1 week te kiezen. Dubbelen worden voorkomen. De laatste candle is nog niet afgesloten. De datums onder de grafiek gebruiken de tijdzone van je telefoon; de koersvergelijking blijft sinds middernacht UTC. Tik buiten de knoppen op de widget om Bitcoin Pulse te openen. Met ↻ vraag je de bronnen opnieuw op.
+De knop EUR/USD wisselt de valuta. Kies het eerste aantal in de app vóór het importeren; deze keuze geldt ook wanneer een mini- of compactwidget later naar network groeit. Daarna wissel je direct in de widget met **1 / 2** bovenaan (bij een zeer lage widget onderaan). Tik op elke titel met ▾ om 4 uur, 1 dag of 1 week te kiezen. Dubbelen worden voorkomen. De laatste candle is nog niet afgesloten. De datums onder de grafiek gebruiken de tijdzone van je telefoon; de koersvergelijking blijft sinds middernacht UTC. Tik buiten de knoppen op de widget om Bitcoin Pulse te openen. Met ↻ vraag je de bronnen opnieuw op.
 
-Met de compacte **−/+** knoppen naast de grafiektitel kies je 24, 36, 60, 90, 120, 180 of 270 candles; het getal ertussen is het zichtbare aantal. Elke periode onthoudt zijn eigen zoomstand. Dit is OWL-widget **5.1**.
+Met de compacte **−/+** knoppen naast de grafiektitel kies je 24, 36, 60, 90, 120, 180, 270, 360, 450 of 540 candles; tik op het getal ertussen voor de directe keuze. Elke periode onthoudt zijn eigen zoomstand. Dit is OWL-widget **6.0**.
 
-De widget toont koers, wijziging sinds middernacht UTC, standaard 36 candles, blokhoogte, blokleeftijd, transactieaantal, minerpool, mediane gerealiseerde blokfee, fee-advies en mempoolomvang. Met **Cloud Aan/Uit** schakel je de Ichimoku-cloud (20/60/120/30) in of uit; standaard staat hij uit. Er worden 480 historische candles voor de berekening bewaard. Zie `ICHIMOKU.md`. Blokleeftijd rekent door vanuit de laatst bekende bloktijd; dat bewijst niet dat er geen nieuwer blok is.
+De widget toont koers, wijziging sinds middernacht UTC, standaard 36 candles, blokhoogte, blokleeftijd, transactieaantal, minerpool, mediane gerealiseerde blokfee, fee-advies en mempoolomvang. Met **Cloud on/off** schakel je de Ichimoku-cloud (20/60/120/30) in of uit; standaard staat hij uit. Er worden 720 historische candles voor de berekening bewaard. Zie `ICHIMOKU.md`. Blokleeftijd rekent door vanuit de laatst bekende bloktijd; dat bewijst niet dat er geen nieuwer blok is.
 
 ## Verversen en privacy
 
@@ -46,7 +46,7 @@ De widget maakt rechtstreeks HTTPS-verzoeken naar `api.kraken.com` en `mempool.s
 
 ## Techniek en controle
 
-- OWL-bronnen: `app/src/main/assets/bitcoin-pulse.owl`, `app/src/main/assets/bitcoin-pulse-compact.owl` en `app/src/main/assets/bitcoin-pulse-mini.owl` (alle drie 5.1). De laatste twee worden gegenereerd met `python tools/sync-owl-variants.py`.
+- OWL-bronnen: `app/src/main/assets/bitcoin-pulse.owl`, `app/src/main/assets/bitcoin-pulse-compact.owl` en `app/src/main/assets/bitcoin-pulse-mini.owl` (alle drie 6.0). De laatste twee worden gegenereerd met `python tools/sync-owl-variants.py`.
 - Import: UTF-8 → raw DEFLATE → base64url zonder padding, in het fragment van de officiële `https://simonschubert.github.io/omarchy-widgets/w#owl1.…`-link. De code wordt hiervoor niet naar een server geüpload.
 - Gecontroleerd met de officiële OWL-compiler en echte openbare API-antwoorden voor alle zes combinaties van valuta en interval. De controles omvatten eerste laden, correcte koers- en candlevelden, candlebereik, offline cache en scheiding tussen perioden. De compiler meldt geen waarschuwingen en geen Linux-afhankelijkheid.
 - De Android-tests controleren ook het verliesvrij coderen van Unicode in de importlink.

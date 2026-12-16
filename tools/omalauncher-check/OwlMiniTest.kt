@@ -52,7 +52,7 @@ class OwlMiniTest {
             return inst
         }
         val other=instance("USD")
-        assertEquals(Str("$ 78,3k"),other.get("miniPriceText"))
+        assertEquals(Str("$ 78.3k"),other.get("miniPriceText"))
         for((w,h) in listOf(40 to 40,56 to 56,64 to 64,80 to 72,80 to 88,120 to 120)) {
             val inst=instance("EUR");inst.setTile(1,1,w.toDouble(),h.toDouble())
             val control=Robolectric.buildActivity(ComponentActivity::class.java)
@@ -72,9 +72,9 @@ class OwlMiniTest {
             fun nodes()=owner(decor)!!.getAllSemanticsNodes(false).filter { it.config.getOrNull(SemanticsProperties.Text)!=null }
             fun labels()=nodes().flatMap { it.config[SemanticsProperties.Text].map { t->t.text } }
             settle()
-            assertTrue(labels().containsAll(listOf("971.890","3 sat/vB")))
-            assertEquals(h>=56,labels().contains("Blok"))
-            assertEquals(w>=76 && h>=80,labels().contains("€ 72,5k"))
+            assertTrue(labels().containsAll(listOf("#971,890","3 sat/vB")))
+            assertFalse(labels().contains("Block"))
+            assertEquals(w>=96 && h>=96,labels().contains("€ 72.5k"))
             for(n in nodes()) {
                 val layouts=mutableListOf<TextLayoutResult>();n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 assertTrue("Overflow at $w x $h: ${n.config[SemanticsProperties.Text]}",layouts.all { !it.hasVisualOverflow })
@@ -86,15 +86,15 @@ class OwlMiniTest {
             for(a in listOf(MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP)) { val e=MotionEvent.obtain(time,time,a,width/2f,height/2f,0);decor.dispatchTouchEvent(e);e.recycle() }
             androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications();settle()
             assertEquals(TRUE,inst.get("miniShowPrice"));assertEquals(Str("EUR"),inst.get("currency"));assertEquals(Str("USD"),other.get("currency"))
-            assertTrue("Price must be visible even in a tiny tile",labels().contains("€ 72,5k"));assertTrue(labels().contains("3 sat/vB"))
-            assertEquals(Str("€ 72,5k"),inst.get("miniPrimary"))
+            assertTrue("Price must be visible even in a tiny tile",labels().contains("€ 72.5k"));assertTrue(labels().contains("3 sat/vB"))
+            assertEquals(Str("€ 72.5k"),inst.get("miniPrimary"))
             for(n in nodes()) {
                 val layouts=mutableListOf<TextLayoutResult>();n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 assertTrue("Price-state overflow at $w x $h",layouts.all { !it.hasVisualOverflow })
             }
             for(a in listOf(MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP)) { val e=MotionEvent.obtain(time,time,a,width/2f,height/2f,0);decor.dispatchTouchEvent(e);e.recycle() }
             androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications();settle()
-            assertEquals(FALSE,inst.get("miniShowPrice"));assertEquals(Str("971.890"),inst.get("miniPrimary"));assertEquals(Str("EUR"),inst.get("currency"))
+            assertEquals(FALSE,inst.get("miniShowPrice"));assertEquals(Str("#971,890"),inst.get("miniPrimary"));assertEquals(Str("EUR"),inst.get("currency"))
             val cached=inst.get("block")
             inst.set("blocks",Obj(mapOf("ok" to FALSE)));inst.program.triggers.forEach { it.action.run(inst.root,emptyList()) }
             assertEquals(cached,inst.get("block"));assertEquals(TRUE,inst.get("oldBlock"))

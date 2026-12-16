@@ -65,7 +65,7 @@ class MiniWidgetsPanelTest {
         }
         settle()
         fun choose(index: Int,code: String) {
-            val node=owner(decor)!!.getAllSemanticsNodes(false).single { it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("Widget $index: valuta $code")==true && it.config.getOrNull(SemanticsActions.OnClick)!=null }
+            val node=owner(decor)!!.getAllSemanticsNodes(false).single { it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains("Widget $index: currency $code")==true && it.config.getOrNull(SemanticsActions.OnClick)!=null }
             assertTrue(node.config[SemanticsActions.OnClick].action!!.invoke());settle()
         }
         choose(1,"USD")

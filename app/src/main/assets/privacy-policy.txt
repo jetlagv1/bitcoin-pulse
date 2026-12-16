@@ -1,22 +1,22 @@
-Privacyverklaring — Bitcoin Pulse
-Bijgewerkt: 17 oktober 2026
+Privacy policy — Bitcoin Pulse
+Updated December 16, 2026
 
-Bitcoin Pulse toont openbare Bitcoin-koers- en blockchaingegevens. De app heeft geen account, wallet, betaalfunctie, advertenties of ingebouwde gebruiksanalyse.
+Bitcoin Pulse displays public Bitcoin prices and blockchain data. It has no accounts, wallet, payments, ads or built-in analytics.
 
-Netwerkverkeer
-De app vraagt koers- en candlegegevens op bij api.kraken.com en netwerkgegevens bij mempool.space via HTTPS. Die diensten ontvangen daarbij je openbare IP-adres en technische verzoekgegevens, zoals de aangevraagde markt, het tijdsinterval en de User-Agent. Bitcoin Pulse stuurt geen naam, e-mailadres, walletadres, locatie of advertentie-ID mee. De diensten kunnen hun eigen serverlogboeken bijhouden; hun verwerking en bewaartermijnen vallen onder hun eigen voorwaarden en privacybeleid. De ontwikkelaar beheert geen centrale Bitcoin Pulse-database met gebruikersgegevens.
+Network requests
+The app requests prices and candles from api.kraken.com and network data from mempool.space over HTTPS. These services receive your public IP address and technical request details such as market, interval and user agent. Bitcoin Pulse does not send your name, email, wallet address, location or advertising ID. The services may keep server logs. Their terms and privacy policies govern their processing and retention. The developer does not maintain a central database of user data.
 
-Opslag op je apparaat
-De app bewaart gekozen valuta, grafiek- en widgetinstellingen, opgehaalde openbare gegevens, tijdstempels en verversstatus lokaal in de appopslag. Nieuwe antwoorden vervangen de vorige cache. Gegevens blijven lokaal aanwezig totdat ze worden vervangen of je de appgegevens wist of de app verwijdert. Er is geen eigen cloudsynchronisatie of accountback-up.
+On-device storage
+The app stores currency, chart and widget settings, public data, timestamps and refresh status locally. New responses replace cached data. Local data remains until replaced, cleared or removed by uninstalling the app. Bitcoin Pulse has no cloud sync or account backup service.
 
-Beveiliging en machtigingen
-Verzoeken gebruiken versleutelde HTTPS-verbindingen. De app gebruikt internettoegang en netwerkstatus om gegevens op te halen. Android kan achtergrondtaken plannen voor widgetverversing. De app vraagt geen toegang tot contacten, camera, microfoon, precieze locatie of bestanden van andere apps.
+Security and permissions
+Requests use encrypted HTTPS connections. The app uses internet access and network status to fetch data. Android can schedule background updates for widgets. The app does not request access to contacts, camera, microphone, precise location or files belonging to other apps.
 
-Omalauncher-widget
-De optionele OWL-widget wordt pas toegevoegd nadat je de import in Omalauncher bevestigt. De importlink bevat de widgetcode in het fragment na het #-teken; Bitcoin Pulse uploadt hiervoor geen gegevens naar een eigen server. De widget haalt vervolgens zelf openbare gegevens op bij Kraken en mempool.space. Omalauncher beheert de widgetinstellingen en de lokale cache. Deze widget werkt onafhankelijk van Bitcoin Pulse en blijft na verwijdering van Bitcoin Pulse werken totdat je hem ook uit Omalauncher verwijdert. Het openen van Bitcoin Pulse vanuit de widget vereist wel dat de app is geïnstalleerd.
+Omalauncher
+The optional OWL widget is added only after you confirm the import in Omalauncher. The widget code is in the import link after the # character. Bitcoin Pulse does not upload it to its own server. The widget independently requests public data from Kraken and mempool.space. Omalauncher manages its settings and local cache. Uninstalling Bitcoin Pulse does not remove this widget or stop its requests. Remove it separately in Omalauncher. Opening Bitcoin Pulse from a widget requires the app to be installed.
 
-Je keuzes
-Je kunt het netwerkverkeer stoppen door de app niet te gebruiken en de widgets te verwijderen, of door de app te verwijderen. Je kunt opgeslagen instellingen en cache wissen via Android-instellingen > Apps > Bitcoin Pulse > Opslag > Gegevens wissen. Er is geen account dat apart verwijderd moet worden.
+Your choices
+To stop requests, remove all widgets and stop using the app, or uninstall the app and remove any Omalauncher widgets. To clear app settings and cache, go to Android Settings > Apps > Bitcoin Pulse > Storage > Clear data. There is no account to delete.
 
-Contact en wijzigingen
-Voor privacyvragen kun je de ontwikkelaar bereiken via de ontwikkelaarscontactgegevens bij de officiële Google Play-vermelding van Bitcoin Pulse. Wijzigingen in de werking van de app kunnen aanleiding geven tot een bijgewerkte verklaring.
+Contact and changes
+For privacy questions, use the developer contact details in the official Google Play listing for Bitcoin Pulse. This policy may be updated when the app changes.

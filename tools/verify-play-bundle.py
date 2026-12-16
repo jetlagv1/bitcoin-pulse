@@ -100,7 +100,7 @@ assert local_apk.exists(),'Build assembleLocalRelease for the optimized direct-i
 apksigner=build/'sdk/build-tools/35.0.0/apksigner.bat'
 local_signature=run([str(apksigner),'verify','--print-certs',str(local_apk)])
 certificate=re.search(r'certificate SHA-256 digest: ([0-9a-f]+)',local_signature).group(1)
-old_apk=root/'deliverables/Bitcoin-Pulse-1.8.1-debug.apk'
+old_apk=root/'deliverables/Bitcoin-Pulse-1.8.2-optimized.apk'
 if old_apk.exists():
     old_signature=run([str(apksigner),'verify','--print-certs',str(old_apk)])
     assert re.search(r'certificate SHA-256 digest: ([0-9a-f]+)',old_signature).group(1)==certificate,'Direct APK would break updates of the previous Dropbox APK'

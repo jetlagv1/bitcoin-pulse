@@ -4,6 +4,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CandleTest {
+    @Test fun countdownUsesFeedAnchorAndRollsOver() {
+        val anchor=1700000000L
+        for(period in PERIODS) {
+            val end=anchor*1000 + period.minutes*60000L
+            assertEquals("00:00:01",period.countdown(anchor,end-500))
+            assertEquals(period.minutes*60000L,period.remainingMillis(anchor,end))
+            assertEquals("00:00:02",period.countdown(anchor,end*2-anchor*1000-2000))
+        }
+    }
+
     private fun response(rows: String, currency: String="EUR") = """{"error":[],"result":{"XXBTZ$currency":[$rows],"last":123}}"""
     private val row="""[100,"100","120","90","110","105","2.5",3]"""
     @Test fun `preserves OHLC and volume and marks only final candle provisional`() {
@@ -14,7 +24,7 @@ class CandleTest {
     @Test fun `retains calculation history and complete final candle flag`() {
         val rows=(1..600).joinToString(",") { row.replace("[100,","[$it,") }
         val data=CandleParser.parse(response(rows),"EUR")
-        assertEquals(480,data.size); assertEquals(121L,data.first().timestamp); assertTrue(data.last().provisional)
+        assertEquals(600,data.size); assertEquals(1L,data.first().timestamp); assertTrue(data.last().provisional)
     }
     @Test(expected=IllegalArgumentException::class) fun `rejects impossible high`() {
         CandleParser.parse(response(row.replace("\"120\"","\"99\"")),"EUR")

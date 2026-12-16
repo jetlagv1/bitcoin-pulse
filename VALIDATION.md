@@ -1,3 +1,11 @@
+# Bitcoin Pulse 1.9.0 / versionCode 25
+
+The 1.9.0 tests use local Android views and the upstream Omalauncher renderer with recorded or synthetic fixtures. The 540-candle tests exercise both spot currencies, the 4-hour, daily and weekly intervals, the zoom picker and partial cloud history. The countdown tests use the exchange candle timestamp, including the weekly boundary. Layout comparisons measure vertical centers in dp, not pixel identity.
+
+Run `tools/verify-omalauncher.ps1 -RecordedData` with the cached inputs, then `tools/build-play-release.ps1 -Offline`, `python tools/check-widget-appearance.py` and `python tools/verify-play-bundle.py`. The latter writes the signed artifact hashes and validation results to `deliverables/play-store/VERIFICATION.json`.
+
+Before production, test a Play update and an independent direct-install update on devices. Reimport OWL 6.0. Check 1×1 taps, chart and currency persistence after resizing, zoom at 540 and the transition across the next candle with the launcher active and after sleep. Android can delay the non-waking rollover alarm. Device tests and Play Console measurements remain outstanding.
+
 # Bitcoin Pulse 1.8.2 / versionCode 24
 
 Verified on 24 November 2026.

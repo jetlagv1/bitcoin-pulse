@@ -58,17 +58,17 @@ class AdaptiveWidgetTest {
                 WidgetUpdates.render(context)
                 var root=shadowOf(manager).getViewFor(id) as ViewGroup;layout(context,root,w,h)
                 when(WidgetSizing.mode(w,h)) {
-                    WidgetMode.MINI -> assertEquals("971.890",root.findViewById<TextView>(R.id.mini_height).text.toString())
+                    WidgetMode.MINI -> assertEquals("#971,890",root.findViewById<TextView>(R.id.mini_height).text.toString())
                     WidgetMode.COMPACT -> {
-                        assertEquals("Blok #971.890",root.findViewById<TextView>(R.id.compact_block).text.toString())
+                        assertEquals("Block #971,890",root.findViewById<TextView>(R.id.compact_block).text.toString())
                         assertEquals(if(h>=240)View.VISIBLE else View.GONE,root.findViewById<View>(R.id.compact_age).visibility)
                         assertEquals(if(h>=300)View.VISIBLE else View.GONE,root.findViewById<View>(R.id.compact_mempool).visibility)
                         assertTrue(root.findViewById<View>(R.id.widget_refresh).height>=48*context.resources.displayMetrics.density)
                     }
                     WidgetMode.NETWORK -> {
-                        assertEquals("4 uur ▾",root.findViewById<TextView>(R.id.chart_label_1).text.toString())
+                        assertEquals("4 hours ▾",root.findViewById<TextView>(R.id.chart_label_1).text.toString())
                         assertEquals("1 week ▾",root.findViewById<TextView>(R.id.chart_label_2).text.toString())
-                        assertEquals("Cloud Aan",root.findViewById<TextView>(R.id.widget_ichimoku).text.toString())
+                        assertEquals("Cloud on",root.findViewById<TextView>(R.id.widget_ichimoku).text.toString())
                         if(h==480) {
                             assertTrue(root.findViewById<View>(R.id.widget_currency).performClick())
                             val broadcast=shadowOf(context).broadcastIntents.last { it.action==WidgetUpdates.CURRENCY }
